@@ -1,0 +1,616 @@
+{
+ "week": 3,
+ "title": "ד י ה ב · אֶ אֵ",
+ "intro": {
+  "clip": "W3_INTRO"
+ },
+ "letters": [
+  {
+   "id": "dalet",
+   "text": "ד",
+   "clip": "L_dalet"
+  },
+  {
+   "id": "yod",
+   "text": "י",
+   "clip": "L_yod"
+  },
+  {
+   "id": "he",
+   "text": "ה",
+   "clip": "L_he"
+  },
+  {
+   "id": "vet",
+   "text": "ב",
+   "clip": "L_vet"
+  }
+ ],
+ "vowels": [
+  {
+   "id": "segol",
+   "text": "בֶּ",
+   "clip": "V_segol"
+  },
+  {
+   "id": "tsere",
+   "text": "בֵּ",
+   "clip": "V_tsere"
+  }
+ ],
+ "listen": {
+  "letters": [
+   "dalet",
+   "yod",
+   "he",
+   "vet"
+  ],
+  "syllables": [
+   {
+    "id": "dalet-kamatz",
+    "cons": "dalet",
+    "vowel": "kamatz",
+    "text": "דָ",
+    "clip": "S_da",
+    "group": "new"
+   },
+   {
+    "id": "dalet-patach",
+    "cons": "dalet",
+    "vowel": "patach",
+    "text": "דַ",
+    "clip": "S_da",
+    "group": "new"
+   },
+   {
+    "id": "dalet-hiriq",
+    "cons": "dalet",
+    "vowel": "hiriq",
+    "text": "דִ",
+    "clip": "S_di",
+    "group": "new"
+   },
+   {
+    "id": "dalet-segol",
+    "cons": "dalet",
+    "vowel": "segol",
+    "text": "דֶ",
+    "clip": "S_de",
+    "group": "new"
+   },
+   {
+    "id": "dalet-tsere",
+    "cons": "dalet",
+    "vowel": "tsere",
+    "text": "דֵ",
+    "clip": "S_de",
+    "group": "new"
+   },
+   {
+    "id": "yod-kamatz",
+    "cons": "yod",
+    "vowel": "kamatz",
+    "text": "יָ",
+    "clip": "S_ya",
+    "group": "new"
+   },
+   {
+    "id": "yod-patach",
+    "cons": "yod",
+    "vowel": "patach",
+    "text": "יַ",
+    "clip": "S_ya",
+    "group": "new"
+   },
+   {
+    "id": "yod-hiriq",
+    "cons": "yod",
+    "vowel": "hiriq",
+    "text": "יִ",
+    "clip": "S_yi",
+    "group": "new"
+   },
+   {
+    "id": "yod-segol",
+    "cons": "yod",
+    "vowel": "segol",
+    "text": "יֶ",
+    "clip": "S_ye",
+    "group": "new"
+   },
+   {
+    "id": "yod-tsere",
+    "cons": "yod",
+    "vowel": "tsere",
+    "text": "יֵ",
+    "clip": "S_ye",
+    "group": "new"
+   },
+   {
+    "id": "he-kamatz",
+    "cons": "he",
+    "vowel": "kamatz",
+    "text": "הָ",
+    "clip": "S_ha",
+    "group": "new"
+   },
+   {
+    "id": "he-patach",
+    "cons": "he",
+    "vowel": "patach",
+    "text": "הַ",
+    "clip": "S_ha",
+    "group": "new"
+   },
+   {
+    "id": "he-hiriq",
+    "cons": "he",
+    "vowel": "hiriq",
+    "text": "הִ",
+    "clip": "S_hi",
+    "group": "new"
+   },
+   {
+    "id": "he-segol",
+    "cons": "he",
+    "vowel": "segol",
+    "text": "הֶ",
+    "clip": "S_he",
+    "group": "new"
+   },
+   {
+    "id": "he-tsere",
+    "cons": "he",
+    "vowel": "tsere",
+    "text": "הֵ",
+    "clip": "S_he",
+    "group": "new"
+   },
+   {
+    "id": "vet-kamatz",
+    "cons": "vet",
+    "vowel": "kamatz",
+    "text": "בָ",
+    "clip": "S_va",
+    "group": "new"
+   },
+   {
+    "id": "vet-patach",
+    "cons": "vet",
+    "vowel": "patach",
+    "text": "בַ",
+    "clip": "S_va",
+    "group": "new"
+   },
+   {
+    "id": "vet-hiriq",
+    "cons": "vet",
+    "vowel": "hiriq",
+    "text": "בִ",
+    "clip": "S_vi",
+    "group": "new"
+   },
+   {
+    "id": "vet-segol",
+    "cons": "vet",
+    "vowel": "segol",
+    "text": "בֶ",
+    "clip": "S_ve",
+    "group": "new"
+   },
+   {
+    "id": "vet-tsere",
+    "cons": "vet",
+    "vowel": "tsere",
+    "text": "בֵ",
+    "clip": "S_ve",
+    "group": "new"
+   },
+   {
+    "id": "alef-segol",
+    "cons": "alef",
+    "vowel": "segol",
+    "text": "אֶ",
+    "clip": "S_e",
+    "group": "review"
+   },
+   {
+    "id": "alef-tsere",
+    "cons": "alef",
+    "vowel": "tsere",
+    "text": "אֵ",
+    "clip": "S_e",
+    "group": "review"
+   },
+   {
+    "id": "bet-segol",
+    "cons": "bet",
+    "vowel": "segol",
+    "text": "בֶּ",
+    "clip": "S_be",
+    "group": "review"
+   },
+   {
+    "id": "bet-tsere",
+    "cons": "bet",
+    "vowel": "tsere",
+    "text": "בֵּ",
+    "clip": "S_be",
+    "group": "review"
+   },
+   {
+    "id": "mem-segol",
+    "cons": "mem",
+    "vowel": "segol",
+    "text": "מֶ",
+    "clip": "S_me",
+    "group": "review"
+   },
+   {
+    "id": "mem-tsere",
+    "cons": "mem",
+    "vowel": "tsere",
+    "text": "מֵ",
+    "clip": "S_me",
+    "group": "review"
+   },
+   {
+    "id": "lamed-segol",
+    "cons": "lamed",
+    "vowel": "segol",
+    "text": "לֶ",
+    "clip": "S_le",
+    "group": "review"
+   },
+   {
+    "id": "lamed-tsere",
+    "cons": "lamed",
+    "vowel": "tsere",
+    "text": "לֵ",
+    "clip": "S_le",
+    "group": "review"
+   },
+   {
+    "id": "tav-segol",
+    "cons": "tav",
+    "vowel": "segol",
+    "text": "תֶּ",
+    "clip": "S_te",
+    "group": "review"
+   },
+   {
+    "id": "tav-tsere",
+    "cons": "tav",
+    "vowel": "tsere",
+    "text": "תֵּ",
+    "clip": "S_te",
+    "group": "review"
+   },
+   {
+    "id": "shin-segol",
+    "cons": "shin",
+    "vowel": "segol",
+    "text": "שֶׁ",
+    "clip": "S_she",
+    "group": "review"
+   },
+   {
+    "id": "shin-tsere",
+    "cons": "shin",
+    "vowel": "tsere",
+    "text": "שֵׁ",
+    "clip": "S_she",
+    "group": "review"
+   },
+   {
+    "id": "nun-segol",
+    "cons": "nun",
+    "vowel": "segol",
+    "text": "נֶ",
+    "clip": "S_ne",
+    "group": "review"
+   },
+   {
+    "id": "nun-tsere",
+    "cons": "nun",
+    "vowel": "tsere",
+    "text": "נֵ",
+    "clip": "S_ne",
+    "group": "review"
+   },
+   {
+    "id": "resh-segol",
+    "cons": "resh",
+    "vowel": "segol",
+    "text": "רֶ",
+    "clip": "S_re",
+    "group": "review"
+   },
+   {
+    "id": "resh-tsere",
+    "cons": "resh",
+    "vowel": "tsere",
+    "text": "רֵ",
+    "clip": "S_re",
+    "group": "review"
+   }
+  ]
+ },
+ "play": {
+  "rounds": 10,
+  "choices": 3,
+  "pool": [
+   {
+    "text": "דָ",
+    "clip": "S_da"
+   },
+   {
+    "text": "דַ",
+    "clip": "S_da"
+   },
+   {
+    "text": "דִ",
+    "clip": "S_di"
+   },
+   {
+    "text": "דֶ",
+    "clip": "S_de"
+   },
+   {
+    "text": "דֵ",
+    "clip": "S_de"
+   },
+   {
+    "text": "יָ",
+    "clip": "S_ya"
+   },
+   {
+    "text": "יַ",
+    "clip": "S_ya"
+   },
+   {
+    "text": "יִ",
+    "clip": "S_yi"
+   },
+   {
+    "text": "יֶ",
+    "clip": "S_ye"
+   },
+   {
+    "text": "יֵ",
+    "clip": "S_ye"
+   },
+   {
+    "text": "הָ",
+    "clip": "S_ha"
+   },
+   {
+    "text": "הַ",
+    "clip": "S_ha"
+   },
+   {
+    "text": "הִ",
+    "clip": "S_hi"
+   },
+   {
+    "text": "הֶ",
+    "clip": "S_he"
+   },
+   {
+    "text": "הֵ",
+    "clip": "S_he"
+   },
+   {
+    "text": "בָ",
+    "clip": "S_va"
+   },
+   {
+    "text": "בַ",
+    "clip": "S_va"
+   },
+   {
+    "text": "בִ",
+    "clip": "S_vi"
+   },
+   {
+    "text": "בֶ",
+    "clip": "S_ve"
+   },
+   {
+    "text": "בֵ",
+    "clip": "S_ve"
+   },
+   {
+    "text": "אֶ",
+    "clip": "S_e"
+   },
+   {
+    "text": "אֵ",
+    "clip": "S_e"
+   },
+   {
+    "text": "בֶּ",
+    "clip": "S_be"
+   },
+   {
+    "text": "בֵּ",
+    "clip": "S_be"
+   },
+   {
+    "text": "מֶ",
+    "clip": "S_me"
+   },
+   {
+    "text": "מֵ",
+    "clip": "S_me"
+   },
+   {
+    "text": "לֶ",
+    "clip": "S_le"
+   },
+   {
+    "text": "לֵ",
+    "clip": "S_le"
+   },
+   {
+    "text": "תֶּ",
+    "clip": "S_te"
+   },
+   {
+    "text": "תֵּ",
+    "clip": "S_te"
+   },
+   {
+    "text": "שֶׁ",
+    "clip": "S_she"
+   },
+   {
+    "text": "שֵׁ",
+    "clip": "S_she"
+   },
+   {
+    "text": "נֶ",
+    "clip": "S_ne"
+   },
+   {
+    "text": "נֵ",
+    "clip": "S_ne"
+   },
+   {
+    "text": "רֶ",
+    "clip": "S_re"
+   },
+   {
+    "text": "רֵ",
+    "clip": "S_re"
+   }
+  ],
+  "rule": "pick a target from pool; 2 distractors from the same pool whose clip differs from the target's clip and from each other"
+ },
+ "read": [
+  {
+   "emoji": "🌊",
+   "text": "יָם",
+   "clip": "W_yam",
+   "sentence": false
+  },
+  {
+   "emoji": "🏠",
+   "text": "בַּיִת",
+   "clip": "W_bayit",
+   "sentence": false
+  },
+  {
+   "emoji": "❤️",
+   "text": "לֵב",
+   "clip": "W_lev",
+   "sentence": false
+  },
+  {
+   "emoji": "🚪",
+   "text": "דֶּלֶת",
+   "clip": "W_delet",
+   "sentence": false
+  },
+  {
+   "emoji": "☀️",
+   "text": "שֶׁמֶשׁ",
+   "clip": "W_shemesh",
+   "sentence": false
+  },
+  {
+   "emoji": "🥛",
+   "text": "מָלֵא",
+   "clip": "W_male",
+   "sentence": false
+  },
+  {
+   "emoji": "🏊",
+   "text": "רִין בַּיָּם!",
+   "clip": "W3_sent",
+   "sentence": true
+  }
+ ],
+ "story": {
+  "clip": "W3_STORY",
+  "words": [
+   {
+    "text": "רִין",
+    "clip": "W_rin"
+   },
+   {
+    "text": "לִיב",
+    "clip": "W_liv"
+   },
+   {
+    "text": "יָם",
+    "clip": "W_yam"
+   },
+   {
+    "text": "בַּיִת",
+    "clip": "W_bayit"
+   },
+   {
+    "text": "דֶּלֶת",
+    "clip": "W_delet"
+   }
+  ]
+ },
+ "feedback": {
+  "praise": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "try_again": [
+   "T1",
+   "T2"
+  ],
+  "done": "DONE"
+ },
+ "audio": {
+  "DONE": "week1/DONE.mp3",
+  "L_dalet": "week3/L_dalet.mp3",
+  "L_he": "week3/L_he.mp3",
+  "L_vet": "week3/L_vet.mp3",
+  "L_yod": "week3/L_yod.mp3",
+  "P1": "week1/P1.mp3",
+  "P2": "week1/P2.mp3",
+  "P3": "week1/P3.mp3",
+  "S_be": "week3/S_be.mp3",
+  "S_da": "week3/S_da.mp3",
+  "S_de": "week3/S_de.mp3",
+  "S_di": "week3/S_di.mp3",
+  "S_e": "week3/S_e.mp3",
+  "S_ha": "week3/S_ha.mp3",
+  "S_he": "week3/S_he.mp3",
+  "S_hi": "week3/S_hi.mp3",
+  "S_le": "week3/S_le.mp3",
+  "S_me": "week3/S_me.mp3",
+  "S_ne": "week3/S_ne.mp3",
+  "S_re": "week3/S_re.mp3",
+  "S_she": "week3/S_she.mp3",
+  "S_te": "week3/S_te.mp3",
+  "S_va": "week3/S_va.mp3",
+  "S_ve": "week3/S_ve.mp3",
+  "S_vi": "week3/S_vi.mp3",
+  "S_ya": "week3/S_ya.mp3",
+  "S_ye": "week3/S_ye.mp3",
+  "S_yi": "week3/S_yi.mp3",
+  "T1": "week1/T1.mp3",
+  "T2": "week1/T2.mp3",
+  "V_segol": "week3/V_segol.mp3",
+  "V_tsere": "week3/V_tsere.mp3",
+  "W3_INTRO": "week3/W3_INTRO.mp3",
+  "W3_STORY": "week3/W3_STORY.mp3",
+  "W3_sent": "week3/W3_sent.mp3",
+  "W_bayit": "week3/W_bayit.mp3",
+  "W_delet": "week3/W_delet.mp3",
+  "W_lev": "week3/W_lev.mp3",
+  "W_liv": "week3/W_liv.mp3",
+  "W_male": "week1/W_male.mp3",
+  "W_rin": "week3/W_rin.mp3",
+  "W_shemesh": "week3/W_shemesh.mp3",
+  "W_yam": "week3/W_yam.mp3"
+ }
+}

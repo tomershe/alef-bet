@@ -21,75 +21,89 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app">
-    <header class="hero">
-      <p class="brand">Alef-Bet</p>
-      <h1>Γεια σου Ριν!<br>Γεια σου Λιβ!</h1>
-      <button type="button" class="welcome" id="welcome" data-clip="WELCOME" aria-label="Άκου το καλωσόρισμα">
-        <span aria-hidden="true">▶️</span>
-      </button>
+  <div class="chooser" id="chooser">
+    <p class="brand">Alef-Bet</p>
+    <h1>Ποια είσαι;</h1>
+    <button type="button" class="profile-pick" data-profile="rin">Ριν</button>
+    <button type="button" class="profile-pick" data-profile="liv">Λιβ</button>
+    <button type="button" class="welcome" data-clip="WELCOME" aria-label="Άκου το καλωσόρισμα">
+      <span aria-hidden="true">▶️</span>
+    </button>
+  </div>
+
+  <div class="app" id="shell" hidden>
+    <header class="topbar">
+      <div class="top-row">
+        <button type="button" class="who" id="who">Ριν</button>
+        <p class="stats">
+          <span>⭐ <b id="star-total">0</b></span>
+          <span>🔥 <b id="streak-count">0</b> <span class="stat-label">σερί</span></span>
+        </p>
+        <button type="button" class="dad" id="dad" aria-label="Για τον μπαμπά">⚙️</button>
+        <button type="button" class="welcome welcome-small" id="welcome" data-clip="WELCOME" aria-label="Άκου το καλωσόρισμα">
+          <span aria-hidden="true">▶️</span>
+        </button>
+      </div>
+      <h1 id="hello">Γεια σου Ριν!</h1>
+      <div class="dad-panel" id="dad-panel" hidden>
+        <p>Για τον μπαμπά</p>
+        <label class="dad-toggle">
+          <input type="checkbox" id="unlock-all">
+          Ξεκλείδωσε όλα
+        </label>
+      </div>
+      <div class="week-jumps" id="week-jumps"></div>
     </header>
 
-    <main id="main">
-      <section id="panel-listen" data-panel="listen" tabindex="-1">
-        <h2 class="section-title"><span aria-hidden="true">🔤</span> Τα γράμματα</h2>
-        <div id="letters" class="grid letters"></div>
-        <h2 class="section-title"><span aria-hidden="true">✨</span> Οι συλλαβές</h2>
-        <div id="syllables" class="grid syllables"></div>
-      </section>
+    <p class="load-error" id="load-error" hidden>Δεν φορτώνει. Πάτα ξανά.</p>
 
-      <section id="panel-play" data-panel="play" tabindex="-1" hidden>
+    <div id="map-wrap">
+      <div class="map" id="map"></div>
+    </div>
+
+    <div id="lesson" hidden>
+      <div class="lesson-bar">
+        <button type="button" class="back" id="back">← Χάρτης</button>
+        <h2 id="lesson-heading">Άκου</h2>
+      </div>
+      <section id="panel-listen" data-panel="listen" hidden>
+        <div id="listen-root"></div>
+      </section>
+      <section id="panel-play" data-panel="play" hidden>
         <h2 class="section-title"><span aria-hidden="true">🎮</span> Άκου και διάλεξε</h2>
         <div class="score">
           <p class="stars" id="stars">⭐ 0</p>
-          <p class="round" id="round">1 / 10</p>
+          <p class="round" id="round">1 / 5</p>
         </div>
         <p class="status" id="status" aria-live="polite"></p>
         <div id="choices" class="choices"></div>
-        <button type="button" class="replay" id="replay" data-clip="S_a">🔊 Άκου ξανά</button>
-        <div id="end" class="end" hidden>
-          <p class="end-title">Μπράβο!</p>
-          <p class="end-stars" id="end-stars"></p>
-          <p class="end-line">Δέκα αστέρια!</p>
-          <button type="button" class="again" id="again">🔄 Ξανά!</button>
-        </div>
+        <button type="button" class="replay" id="replay">🔊 Άκου ξανά</button>
       </section>
-
-      <section id="panel-read" data-panel="read" tabindex="-1" hidden>
+      <section id="panel-read" data-panel="read" hidden>
         <h2 class="section-title"><span aria-hidden="true">📖</span> Διάβασε</h2>
         <p class="hint">Διάβασε πρώτα μόνη σου, μετά πάτα 🔊</p>
         <div id="words" class="words"></div>
       </section>
-
-      <section id="panel-story" data-panel="story" tabindex="-1" hidden>
+      <section id="panel-story" data-panel="story" hidden>
         <h2 class="section-title"><span aria-hidden="true">🌙</span> Ιστορία</h2>
-        <button type="button" class="story-play" id="story" data-clip="STORY">
+        <button type="button" class="story-play" id="story">
           <span aria-hidden="true">▶️</span> Άκου την ιστορία
         </button>
         <h2 class="section-title"><span aria-hidden="true">🔎</span> Βρες τις λέξεις</h2>
         <div id="story-words" class="grid syllables"></div>
       </section>
-    </main>
-
-    <nav class="tabs" aria-label="Ενότητες">
-      <button type="button" data-tab="listen" aria-current="page">
-        <span class="tab-emoji" aria-hidden="true">👂</span>
-        <span>Άκου</span>
-      </button>
-      <button type="button" data-tab="play">
-        <span class="tab-emoji" aria-hidden="true">🎮</span>
-        <span>Παίξε</span>
-      </button>
-      <button type="button" data-tab="read">
-        <span class="tab-emoji" aria-hidden="true">📖</span>
-        <span>Διάβασε</span>
-      </button>
-      <button type="button" data-tab="story">
-        <span class="tab-emoji" aria-hidden="true">🌙</span>
-        <span>Ιστορία</span>
-      </button>
-    </nav>
+      <button type="button" class="finish" id="finish">Έτοιμη!</button>
+    </div>
   </div>
+
+  <div class="celebrate" id="celebrate" hidden>
+    <div class="celebrate-card">
+      <p class="celebrate-title" id="celebrate-title">Μπράβο!</p>
+      <p class="celebrate-stars" id="celebrate-stars"></p>
+      <button type="button" class="again" id="celebrate-next">Συνέχεια</button>
+    </div>
+  </div>
+
   <noscript>
     <p class="noscript">Για να παίξει ο ήχος, χρειάζεται JavaScript.</p>
   </noscript>

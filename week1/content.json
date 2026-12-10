@@ -1,0 +1,264 @@
+{
+ "week": 1,
+ "title": "א בּ מ ל תּ · אָ אַ",
+ "intro": {
+  "clip": "WELCOME"
+ },
+ "letters": [
+  {
+   "id": "alef",
+   "text": "א",
+   "clip": "L_alef"
+  },
+  {
+   "id": "bet",
+   "text": "בּ",
+   "clip": "L_bet"
+  },
+  {
+   "id": "mem",
+   "text": "מ",
+   "clip": "L_mem"
+  },
+  {
+   "id": "lamed",
+   "text": "ל",
+   "clip": "L_lamed"
+  },
+  {
+   "id": "tav",
+   "text": "תּ",
+   "clip": "L_tav"
+  }
+ ],
+ "vowels": [
+  {
+   "id": "kamatz",
+   "text": "בָּ",
+   "clip": "V_kamatz"
+  },
+  {
+   "id": "patach",
+   "text": "בַּ",
+   "clip": "V_patach"
+  }
+ ],
+ "listen": {
+  "letters": [
+   "alef",
+   "bet",
+   "mem",
+   "lamed",
+   "tav"
+  ],
+  "syllables": [
+   {
+    "id": "alef-kamatz",
+    "cons": "alef",
+    "vowel": "kamatz",
+    "text": "אָ",
+    "clip": "S_a",
+    "group": "new"
+   },
+   {
+    "id": "alef-patach",
+    "cons": "alef",
+    "vowel": "patach",
+    "text": "אַ",
+    "clip": "S_a",
+    "group": "new"
+   },
+   {
+    "id": "bet-kamatz",
+    "cons": "bet",
+    "vowel": "kamatz",
+    "text": "בָּ",
+    "clip": "S_ba",
+    "group": "new"
+   },
+   {
+    "id": "bet-patach",
+    "cons": "bet",
+    "vowel": "patach",
+    "text": "בַּ",
+    "clip": "S_ba",
+    "group": "new"
+   },
+   {
+    "id": "mem-kamatz",
+    "cons": "mem",
+    "vowel": "kamatz",
+    "text": "מָ",
+    "clip": "S_ma",
+    "group": "new"
+   },
+   {
+    "id": "mem-patach",
+    "cons": "mem",
+    "vowel": "patach",
+    "text": "מַ",
+    "clip": "S_ma",
+    "group": "new"
+   },
+   {
+    "id": "lamed-kamatz",
+    "cons": "lamed",
+    "vowel": "kamatz",
+    "text": "לָ",
+    "clip": "S_la",
+    "group": "new"
+   },
+   {
+    "id": "lamed-patach",
+    "cons": "lamed",
+    "vowel": "patach",
+    "text": "לַ",
+    "clip": "S_la",
+    "group": "new"
+   },
+   {
+    "id": "tav-kamatz",
+    "cons": "tav",
+    "vowel": "kamatz",
+    "text": "תָּ",
+    "clip": "S_ta",
+    "group": "new"
+   },
+   {
+    "id": "tav-patach",
+    "cons": "tav",
+    "vowel": "patach",
+    "text": "תַּ",
+    "clip": "S_ta",
+    "group": "new"
+   }
+  ]
+ },
+ "play": {
+  "rounds": 10,
+  "choices": 3,
+  "pool": [
+   {
+    "text": "אָ",
+    "clip": "S_a"
+   },
+   {
+    "text": "אַ",
+    "clip": "S_a"
+   },
+   {
+    "text": "בָּ",
+    "clip": "S_ba"
+   },
+   {
+    "text": "בַּ",
+    "clip": "S_ba"
+   },
+   {
+    "text": "מָ",
+    "clip": "S_ma"
+   },
+   {
+    "text": "מַ",
+    "clip": "S_ma"
+   },
+   {
+    "text": "לָ",
+    "clip": "S_la"
+   },
+   {
+    "text": "לַ",
+    "clip": "S_la"
+   },
+   {
+    "text": "תָּ",
+    "clip": "S_ta"
+   },
+   {
+    "text": "תַּ",
+    "clip": "S_ta"
+   }
+  ],
+  "rule": "pick a target from pool; 2 distractors from the same pool whose clip differs from the target's clip and from each other"
+ },
+ "read": [
+  {
+   "emoji": "👨",
+   "text": "אַבָּא",
+   "clip": "W_aba",
+   "sentence": false
+  },
+  {
+   "emoji": "👧",
+   "text": "בַּת",
+   "clip": "W_bat",
+   "sentence": false
+  },
+  {
+   "emoji": "🚶",
+   "text": "בָּא",
+   "clip": "S_ba",
+   "sentence": false
+  },
+  {
+   "emoji": "💬",
+   "text": "אַבָּא בָּא!",
+   "clip": "W_sent",
+   "sentence": true
+  }
+ ],
+ "story": {
+  "clip": "STORY",
+  "words": [
+   {
+    "text": "אַבָּא",
+    "clip": "W_aba"
+   },
+   {
+    "text": "בָּא",
+    "clip": "S_ba"
+   },
+   {
+    "text": "בַּת",
+    "clip": "W_bat"
+   }
+  ]
+ },
+ "feedback": {
+  "praise": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "try_again": [
+   "T1",
+   "T2"
+  ],
+  "done": "DONE"
+ },
+ "audio": {
+  "DONE": "week1/DONE.mp3",
+  "L_alef": "week1/L_alef.mp3",
+  "L_bet": "week1/L_bet.mp3",
+  "L_lamed": "week1/L_lamed.mp3",
+  "L_mem": "week1/L_mem.mp3",
+  "L_tav": "week1/L_tav.mp3",
+  "P1": "week1/P1.mp3",
+  "P2": "week1/P2.mp3",
+  "P3": "week1/P3.mp3",
+  "STORY": "week1/STORY.mp3",
+  "S_a": "week1/S_a.mp3",
+  "S_ba": "week1/S_ba.mp3",
+  "S_la": "week1/S_la.mp3",
+  "S_ma": "week1/S_ma.mp3",
+  "S_ta": "week1/S_ta.mp3",
+  "T1": "week1/T1.mp3",
+  "T2": "week1/T2.mp3",
+  "V_kamatz": "week1/V_kamatz.mp3",
+  "V_patach": "week1/V_patach.mp3",
+  "WELCOME": "week1/WELCOME.mp3",
+  "W_aba": "week1/W_aba.mp3",
+  "W_bat": "week1/W_bat.mp3",
+  "W_sent": "week1/W_sent.mp3"
+ }
+}
