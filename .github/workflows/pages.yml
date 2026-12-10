@@ -34,6 +34,9 @@ jobs:
         with:
           path: .
 
+      # Re-running this job on the same workflow run uploads a second
+      # github-pages artifact, and deploy-pages then refuses to publish.
+      # Push a new commit to main instead of re-running a failed attempt.
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
