@@ -1,0 +1,706 @@
+{
+ "week": 4,
+ "title": "ו ע ס · אוֹ אוּ",
+ "intro": {
+  "clip": "W4_INTRO"
+ },
+ "letters": [
+  {
+   "id": "vav",
+   "text": "ו",
+   "clip": "L_vav"
+  },
+  {
+   "id": "ayin",
+   "text": "ע",
+   "clip": "L_ayin"
+  },
+  {
+   "id": "samech",
+   "text": "ס",
+   "clip": "L_samech"
+  }
+ ],
+ "vowels": [
+  {
+   "id": "holam",
+   "text": "בּוֹ",
+   "clip": "V_holam"
+  },
+  {
+   "id": "shuruk",
+   "text": "בּוּ",
+   "clip": "V_shuruk"
+  }
+ ],
+ "listen": {
+  "letters": [
+   "vav",
+   "ayin",
+   "samech"
+  ],
+  "syllables": [
+   {
+    "id": "vav-kamatz",
+    "cons": "vav",
+    "vowel": "kamatz",
+    "text": "וָ",
+    "clip": "S_va",
+    "group": "new"
+   },
+   {
+    "id": "vav-patach",
+    "cons": "vav",
+    "vowel": "patach",
+    "text": "וַ",
+    "clip": "S_va",
+    "group": "new"
+   },
+   {
+    "id": "vav-hiriq",
+    "cons": "vav",
+    "vowel": "hiriq",
+    "text": "וִ",
+    "clip": "S_vi",
+    "group": "new"
+   },
+   {
+    "id": "vav-segol",
+    "cons": "vav",
+    "vowel": "segol",
+    "text": "וֶ",
+    "clip": "S_ve",
+    "group": "new"
+   },
+   {
+    "id": "vav-tsere",
+    "cons": "vav",
+    "vowel": "tsere",
+    "text": "וֵ",
+    "clip": "S_ve",
+    "group": "new"
+   },
+   {
+    "id": "ayin-kamatz",
+    "cons": "ayin",
+    "vowel": "kamatz",
+    "text": "עָ",
+    "clip": "S_a",
+    "group": "new"
+   },
+   {
+    "id": "ayin-patach",
+    "cons": "ayin",
+    "vowel": "patach",
+    "text": "עַ",
+    "clip": "S_a",
+    "group": "new"
+   },
+   {
+    "id": "ayin-hiriq",
+    "cons": "ayin",
+    "vowel": "hiriq",
+    "text": "עִ",
+    "clip": "S_i",
+    "group": "new"
+   },
+   {
+    "id": "ayin-segol",
+    "cons": "ayin",
+    "vowel": "segol",
+    "text": "עֶ",
+    "clip": "S_e",
+    "group": "new"
+   },
+   {
+    "id": "ayin-tsere",
+    "cons": "ayin",
+    "vowel": "tsere",
+    "text": "עֵ",
+    "clip": "S_e",
+    "group": "new"
+   },
+   {
+    "id": "ayin-holam",
+    "cons": "ayin",
+    "vowel": "holam",
+    "text": "עוֹ",
+    "clip": "S_o",
+    "group": "new"
+   },
+   {
+    "id": "ayin-shuruk",
+    "cons": "ayin",
+    "vowel": "shuruk",
+    "text": "עוּ",
+    "clip": "S_u",
+    "group": "new"
+   },
+   {
+    "id": "samech-kamatz",
+    "cons": "samech",
+    "vowel": "kamatz",
+    "text": "סָ",
+    "clip": "S_sa",
+    "group": "new"
+   },
+   {
+    "id": "samech-patach",
+    "cons": "samech",
+    "vowel": "patach",
+    "text": "סַ",
+    "clip": "S_sa",
+    "group": "new"
+   },
+   {
+    "id": "samech-hiriq",
+    "cons": "samech",
+    "vowel": "hiriq",
+    "text": "סִ",
+    "clip": "S_si",
+    "group": "new"
+   },
+   {
+    "id": "samech-segol",
+    "cons": "samech",
+    "vowel": "segol",
+    "text": "סֶ",
+    "clip": "S_se",
+    "group": "new"
+   },
+   {
+    "id": "samech-tsere",
+    "cons": "samech",
+    "vowel": "tsere",
+    "text": "סֵ",
+    "clip": "S_se",
+    "group": "new"
+   },
+   {
+    "id": "samech-holam",
+    "cons": "samech",
+    "vowel": "holam",
+    "text": "סוֹ",
+    "clip": "S_so",
+    "group": "new"
+   },
+   {
+    "id": "samech-shuruk",
+    "cons": "samech",
+    "vowel": "shuruk",
+    "text": "סוּ",
+    "clip": "S_su",
+    "group": "new"
+   },
+   {
+    "id": "alef-holam",
+    "cons": "alef",
+    "vowel": "holam",
+    "text": "אוֹ",
+    "clip": "S_o",
+    "group": "review"
+   },
+   {
+    "id": "alef-shuruk",
+    "cons": "alef",
+    "vowel": "shuruk",
+    "text": "אוּ",
+    "clip": "S_u",
+    "group": "review"
+   },
+   {
+    "id": "bet-holam",
+    "cons": "bet",
+    "vowel": "holam",
+    "text": "בּוֹ",
+    "clip": "S_bo",
+    "group": "review"
+   },
+   {
+    "id": "bet-shuruk",
+    "cons": "bet",
+    "vowel": "shuruk",
+    "text": "בּוּ",
+    "clip": "S_bu",
+    "group": "review"
+   },
+   {
+    "id": "mem-holam",
+    "cons": "mem",
+    "vowel": "holam",
+    "text": "מוֹ",
+    "clip": "S_mo",
+    "group": "review"
+   },
+   {
+    "id": "mem-shuruk",
+    "cons": "mem",
+    "vowel": "shuruk",
+    "text": "מוּ",
+    "clip": "S_mu",
+    "group": "review"
+   },
+   {
+    "id": "lamed-holam",
+    "cons": "lamed",
+    "vowel": "holam",
+    "text": "לוֹ",
+    "clip": "S_lo",
+    "group": "review"
+   },
+   {
+    "id": "lamed-shuruk",
+    "cons": "lamed",
+    "vowel": "shuruk",
+    "text": "לוּ",
+    "clip": "S_lu",
+    "group": "review"
+   },
+   {
+    "id": "tav-holam",
+    "cons": "tav",
+    "vowel": "holam",
+    "text": "תּוֹ",
+    "clip": "S_to",
+    "group": "review"
+   },
+   {
+    "id": "tav-shuruk",
+    "cons": "tav",
+    "vowel": "shuruk",
+    "text": "תּוּ",
+    "clip": "S_tu",
+    "group": "review"
+   },
+   {
+    "id": "shin-holam",
+    "cons": "shin",
+    "vowel": "holam",
+    "text": "שׁוֹ",
+    "clip": "S_sho",
+    "group": "review"
+   },
+   {
+    "id": "shin-shuruk",
+    "cons": "shin",
+    "vowel": "shuruk",
+    "text": "שׁוּ",
+    "clip": "S_shu",
+    "group": "review"
+   },
+   {
+    "id": "nun-holam",
+    "cons": "nun",
+    "vowel": "holam",
+    "text": "נוֹ",
+    "clip": "S_no",
+    "group": "review"
+   },
+   {
+    "id": "nun-shuruk",
+    "cons": "nun",
+    "vowel": "shuruk",
+    "text": "נוּ",
+    "clip": "S_nu",
+    "group": "review"
+   },
+   {
+    "id": "resh-holam",
+    "cons": "resh",
+    "vowel": "holam",
+    "text": "רוֹ",
+    "clip": "S_ro",
+    "group": "review"
+   },
+   {
+    "id": "resh-shuruk",
+    "cons": "resh",
+    "vowel": "shuruk",
+    "text": "רוּ",
+    "clip": "S_ru",
+    "group": "review"
+   },
+   {
+    "id": "dalet-holam",
+    "cons": "dalet",
+    "vowel": "holam",
+    "text": "דוֹ",
+    "clip": "S_do",
+    "group": "review"
+   },
+   {
+    "id": "dalet-shuruk",
+    "cons": "dalet",
+    "vowel": "shuruk",
+    "text": "דוּ",
+    "clip": "S_du",
+    "group": "review"
+   },
+   {
+    "id": "yod-holam",
+    "cons": "yod",
+    "vowel": "holam",
+    "text": "יוֹ",
+    "clip": "S_yo",
+    "group": "review"
+   },
+   {
+    "id": "yod-shuruk",
+    "cons": "yod",
+    "vowel": "shuruk",
+    "text": "יוּ",
+    "clip": "S_yu",
+    "group": "review"
+   },
+   {
+    "id": "he-holam",
+    "cons": "he",
+    "vowel": "holam",
+    "text": "הוֹ",
+    "clip": "S_ho",
+    "group": "review"
+   },
+   {
+    "id": "he-shuruk",
+    "cons": "he",
+    "vowel": "shuruk",
+    "text": "הוּ",
+    "clip": "S_hu",
+    "group": "review"
+   },
+   {
+    "id": "vet-holam",
+    "cons": "vet",
+    "vowel": "holam",
+    "text": "בוֹ",
+    "clip": "S_vo",
+    "group": "review"
+   },
+   {
+    "id": "vet-shuruk",
+    "cons": "vet",
+    "vowel": "shuruk",
+    "text": "בוּ",
+    "clip": "S_vu",
+    "group": "review"
+   }
+  ]
+ },
+ "play": {
+  "rounds": 10,
+  "choices": 3,
+  "pool": [
+   {
+    "text": "וָ",
+    "clip": "S_va"
+   },
+   {
+    "text": "וַ",
+    "clip": "S_va"
+   },
+   {
+    "text": "וִ",
+    "clip": "S_vi"
+   },
+   {
+    "text": "וֶ",
+    "clip": "S_ve"
+   },
+   {
+    "text": "וֵ",
+    "clip": "S_ve"
+   },
+   {
+    "text": "עָ",
+    "clip": "S_a"
+   },
+   {
+    "text": "עַ",
+    "clip": "S_a"
+   },
+   {
+    "text": "עִ",
+    "clip": "S_i"
+   },
+   {
+    "text": "עֶ",
+    "clip": "S_e"
+   },
+   {
+    "text": "עֵ",
+    "clip": "S_e"
+   },
+   {
+    "text": "עוֹ",
+    "clip": "S_o"
+   },
+   {
+    "text": "עוּ",
+    "clip": "S_u"
+   },
+   {
+    "text": "סָ",
+    "clip": "S_sa"
+   },
+   {
+    "text": "סַ",
+    "clip": "S_sa"
+   },
+   {
+    "text": "סִ",
+    "clip": "S_si"
+   },
+   {
+    "text": "סֶ",
+    "clip": "S_se"
+   },
+   {
+    "text": "סֵ",
+    "clip": "S_se"
+   },
+   {
+    "text": "סוֹ",
+    "clip": "S_so"
+   },
+   {
+    "text": "סוּ",
+    "clip": "S_su"
+   },
+   {
+    "text": "אוֹ",
+    "clip": "S_o"
+   },
+   {
+    "text": "אוּ",
+    "clip": "S_u"
+   },
+   {
+    "text": "בּוֹ",
+    "clip": "S_bo"
+   },
+   {
+    "text": "בּוּ",
+    "clip": "S_bu"
+   },
+   {
+    "text": "מוֹ",
+    "clip": "S_mo"
+   },
+   {
+    "text": "מוּ",
+    "clip": "S_mu"
+   },
+   {
+    "text": "לוֹ",
+    "clip": "S_lo"
+   },
+   {
+    "text": "לוּ",
+    "clip": "S_lu"
+   },
+   {
+    "text": "תּוֹ",
+    "clip": "S_to"
+   },
+   {
+    "text": "תּוּ",
+    "clip": "S_tu"
+   },
+   {
+    "text": "שׁוֹ",
+    "clip": "S_sho"
+   },
+   {
+    "text": "שׁוּ",
+    "clip": "S_shu"
+   },
+   {
+    "text": "נוֹ",
+    "clip": "S_no"
+   },
+   {
+    "text": "נוּ",
+    "clip": "S_nu"
+   },
+   {
+    "text": "רוֹ",
+    "clip": "S_ro"
+   },
+   {
+    "text": "רוּ",
+    "clip": "S_ru"
+   },
+   {
+    "text": "דוֹ",
+    "clip": "S_do"
+   },
+   {
+    "text": "דוּ",
+    "clip": "S_du"
+   },
+   {
+    "text": "יוֹ",
+    "clip": "S_yo"
+   },
+   {
+    "text": "יוּ",
+    "clip": "S_yu"
+   },
+   {
+    "text": "הוֹ",
+    "clip": "S_ho"
+   },
+   {
+    "text": "הוּ",
+    "clip": "S_hu"
+   },
+   {
+    "text": "בוֹ",
+    "clip": "S_vo"
+   },
+   {
+    "text": "בוּ",
+    "clip": "S_vu"
+   }
+  ],
+  "rule": "pick a target from pool; 2 distractors from the same pool whose clip differs from the target's clip and from each other"
+ },
+ "read": [
+  {
+   "emoji": "👋",
+   "text": "שָׁלוֹם",
+   "clip": "W_shalom",
+   "sentence": false
+  },
+  {
+   "emoji": "🐴",
+   "text": "סוּס",
+   "clip": "W_sus",
+   "sentence": false
+  },
+  {
+   "emoji": "🍓",
+   "text": "תּוּת",
+   "clip": "W_tut",
+   "sentence": false
+  },
+  {
+   "emoji": "☁️",
+   "text": "עָנָן",
+   "clip": "W_anan",
+   "sentence": false
+  },
+  {
+   "emoji": "👴",
+   "text": "סַבָּא",
+   "clip": "W_saba",
+   "sentence": false
+  },
+  {
+   "emoji": "💡",
+   "text": "אוֹר",
+   "clip": "W_or",
+   "sentence": false
+  },
+  {
+   "emoji": "🍓",
+   "text": "לִיב אוֹהֶבֶת תּוּת!",
+   "clip": "W4_sent",
+   "sentence": true
+  }
+ ],
+ "story": {
+  "clip": "W4_STORY",
+  "words": [
+   {
+    "text": "סַבָּא",
+    "clip": "W_saba"
+   },
+   {
+    "text": "סוּס",
+    "clip": "W_sus"
+   },
+   {
+    "text": "תּוּת",
+    "clip": "W_tut"
+   },
+   {
+    "text": "עָנָן",
+    "clip": "W_anan"
+   },
+   {
+    "text": "שָׁלוֹם",
+    "clip": "W_shalom"
+   }
+  ]
+ },
+ "feedback": {
+  "praise": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "try_again": [
+   "T1",
+   "T2"
+  ],
+  "done": "DONE"
+ },
+ "audio": {
+  "DONE": "week1/DONE.mp3",
+  "L_ayin": "week4/L_ayin.mp3",
+  "L_samech": "week4/L_samech.mp3",
+  "L_vav": "week4/L_vav.mp3",
+  "P1": "week1/P1.mp3",
+  "P2": "week1/P2.mp3",
+  "P3": "week1/P3.mp3",
+  "S_a": "week1/S_a.mp3",
+  "S_bo": "week4/S_bo.mp3",
+  "S_bu": "week4/S_bu.mp3",
+  "S_do": "week4/S_do.mp3",
+  "S_du": "week4/S_du.mp3",
+  "S_e": "week3/S_e.mp3",
+  "S_ho": "week4/S_ho.mp3",
+  "S_hu": "week4/S_hu.mp3",
+  "S_i": "week2/S_i.mp3",
+  "S_lo": "week4/S_lo.mp3",
+  "S_lu": "week4/S_lu.mp3",
+  "S_mo": "week4/S_mo.mp3",
+  "S_mu": "week4/S_mu.mp3",
+  "S_no": "week4/S_no.mp3",
+  "S_nu": "week4/S_nu.mp3",
+  "S_o": "week4/S_o.mp3",
+  "S_ro": "week4/S_ro.mp3",
+  "S_ru": "week4/S_ru.mp3",
+  "S_sa": "week4/S_sa.mp3",
+  "S_se": "week4/S_se.mp3",
+  "S_sho": "week4/S_sho.mp3",
+  "S_shu": "week4/S_shu.mp3",
+  "S_si": "week4/S_si.mp3",
+  "S_so": "week4/S_so.mp3",
+  "S_su": "week4/S_su.mp3",
+  "S_to": "week4/S_to.mp3",
+  "S_tu": "week4/S_tu.mp3",
+  "S_u": "week4/S_u.mp3",
+  "S_va": "week3/S_va.mp3",
+  "S_ve": "week3/S_ve.mp3",
+  "S_vi": "week3/S_vi.mp3",
+  "S_vo": "week4/S_vo.mp3",
+  "S_vu": "week4/S_vu.mp3",
+  "S_yo": "week4/S_yo.mp3",
+  "S_yu": "week4/S_yu.mp3",
+  "T1": "week1/T1.mp3",
+  "T2": "week1/T2.mp3",
+  "V_holam": "week4/V_holam.mp3",
+  "V_shuruk": "week4/V_shuruk.mp3",
+  "W4_INTRO": "week4/W4_INTRO.mp3",
+  "W4_STORY": "week4/W4_STORY.mp3",
+  "W4_sent": "week4/W4_sent.mp3",
+  "W_anan": "week4/W_anan.mp3",
+  "W_or": "week4/W_or.mp3",
+  "W_saba": "week4/W_saba.mp3",
+  "W_shalom": "week4/W_shalom.mp3",
+  "W_sus": "week4/W_sus.mp3",
+  "W_tut": "week4/W_tut.mp3"
+ }
+}

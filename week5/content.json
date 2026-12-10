@@ -1,0 +1,416 @@
+{
+ "week": 5,
+ "title": "כּ פּ ג · וְ",
+ "intro": {
+  "clip": "W5_INTRO"
+ },
+ "letters": [
+  {
+   "id": "kaf",
+   "text": "כּ",
+   "clip": "L_kaf"
+  },
+  {
+   "id": "pe",
+   "text": "פּ",
+   "clip": "L_pe"
+  },
+  {
+   "id": "gimel",
+   "text": "ג",
+   "clip": "L_gimel"
+  }
+ ],
+ "vowels": [
+  {
+   "id": "sheva",
+   "text": "וְ",
+   "clip": "V_sheva"
+  }
+ ],
+ "listen": {
+  "letters": [
+   "kaf",
+   "pe",
+   "gimel"
+  ],
+  "syllables": [
+   {
+    "id": "kaf-kamatz",
+    "cons": "kaf",
+    "vowel": "kamatz",
+    "text": "כָּ",
+    "clip": "S_ka",
+    "group": "new"
+   },
+   {
+    "id": "kaf-patach",
+    "cons": "kaf",
+    "vowel": "patach",
+    "text": "כַּ",
+    "clip": "S_ka",
+    "group": "new"
+   },
+   {
+    "id": "kaf-hiriq",
+    "cons": "kaf",
+    "vowel": "hiriq",
+    "text": "כִּ",
+    "clip": "S_ki",
+    "group": "new"
+   },
+   {
+    "id": "kaf-segol",
+    "cons": "kaf",
+    "vowel": "segol",
+    "text": "כֶּ",
+    "clip": "S_ke",
+    "group": "new"
+   },
+   {
+    "id": "kaf-tsere",
+    "cons": "kaf",
+    "vowel": "tsere",
+    "text": "כֵּ",
+    "clip": "S_ke",
+    "group": "new"
+   },
+   {
+    "id": "kaf-holam",
+    "cons": "kaf",
+    "vowel": "holam",
+    "text": "כּוֹ",
+    "clip": "S_ko",
+    "group": "new"
+   },
+   {
+    "id": "kaf-shuruk",
+    "cons": "kaf",
+    "vowel": "shuruk",
+    "text": "כּוּ",
+    "clip": "S_ku",
+    "group": "new"
+   },
+   {
+    "id": "pe-kamatz",
+    "cons": "pe",
+    "vowel": "kamatz",
+    "text": "פָּ",
+    "clip": "S_pa",
+    "group": "new"
+   },
+   {
+    "id": "pe-patach",
+    "cons": "pe",
+    "vowel": "patach",
+    "text": "פַּ",
+    "clip": "S_pa",
+    "group": "new"
+   },
+   {
+    "id": "pe-hiriq",
+    "cons": "pe",
+    "vowel": "hiriq",
+    "text": "פִּ",
+    "clip": "S_pi",
+    "group": "new"
+   },
+   {
+    "id": "pe-segol",
+    "cons": "pe",
+    "vowel": "segol",
+    "text": "פֶּ",
+    "clip": "S_pe",
+    "group": "new"
+   },
+   {
+    "id": "pe-tsere",
+    "cons": "pe",
+    "vowel": "tsere",
+    "text": "פֵּ",
+    "clip": "S_pe",
+    "group": "new"
+   },
+   {
+    "id": "pe-holam",
+    "cons": "pe",
+    "vowel": "holam",
+    "text": "פּוֹ",
+    "clip": "S_po",
+    "group": "new"
+   },
+   {
+    "id": "pe-shuruk",
+    "cons": "pe",
+    "vowel": "shuruk",
+    "text": "פּוּ",
+    "clip": "S_pu",
+    "group": "new"
+   },
+   {
+    "id": "gimel-kamatz",
+    "cons": "gimel",
+    "vowel": "kamatz",
+    "text": "גָ",
+    "clip": "S_ga",
+    "group": "new"
+   },
+   {
+    "id": "gimel-patach",
+    "cons": "gimel",
+    "vowel": "patach",
+    "text": "גַ",
+    "clip": "S_ga",
+    "group": "new"
+   },
+   {
+    "id": "gimel-hiriq",
+    "cons": "gimel",
+    "vowel": "hiriq",
+    "text": "גִ",
+    "clip": "S_gi",
+    "group": "new"
+   },
+   {
+    "id": "gimel-segol",
+    "cons": "gimel",
+    "vowel": "segol",
+    "text": "גֶ",
+    "clip": "S_ge",
+    "group": "new"
+   },
+   {
+    "id": "gimel-tsere",
+    "cons": "gimel",
+    "vowel": "tsere",
+    "text": "גֵ",
+    "clip": "S_ge",
+    "group": "new"
+   },
+   {
+    "id": "gimel-holam",
+    "cons": "gimel",
+    "vowel": "holam",
+    "text": "גוֹ",
+    "clip": "S_go",
+    "group": "new"
+   },
+   {
+    "id": "gimel-shuruk",
+    "cons": "gimel",
+    "vowel": "shuruk",
+    "text": "גוּ",
+    "clip": "S_gu",
+    "group": "new"
+   }
+  ]
+ },
+ "play": {
+  "rounds": 10,
+  "choices": 3,
+  "pool": [
+   {
+    "text": "כָּ",
+    "clip": "S_ka"
+   },
+   {
+    "text": "כַּ",
+    "clip": "S_ka"
+   },
+   {
+    "text": "כִּ",
+    "clip": "S_ki"
+   },
+   {
+    "text": "כֶּ",
+    "clip": "S_ke"
+   },
+   {
+    "text": "כֵּ",
+    "clip": "S_ke"
+   },
+   {
+    "text": "כּוֹ",
+    "clip": "S_ko"
+   },
+   {
+    "text": "כּוּ",
+    "clip": "S_ku"
+   },
+   {
+    "text": "פָּ",
+    "clip": "S_pa"
+   },
+   {
+    "text": "פַּ",
+    "clip": "S_pa"
+   },
+   {
+    "text": "פִּ",
+    "clip": "S_pi"
+   },
+   {
+    "text": "פֶּ",
+    "clip": "S_pe"
+   },
+   {
+    "text": "פֵּ",
+    "clip": "S_pe"
+   },
+   {
+    "text": "פּוֹ",
+    "clip": "S_po"
+   },
+   {
+    "text": "פּוּ",
+    "clip": "S_pu"
+   },
+   {
+    "text": "גָ",
+    "clip": "S_ga"
+   },
+   {
+    "text": "גַ",
+    "clip": "S_ga"
+   },
+   {
+    "text": "גִ",
+    "clip": "S_gi"
+   },
+   {
+    "text": "גֶ",
+    "clip": "S_ge"
+   },
+   {
+    "text": "גֵ",
+    "clip": "S_ge"
+   },
+   {
+    "text": "גוֹ",
+    "clip": "S_go"
+   },
+   {
+    "text": "גוּ",
+    "clip": "S_gu"
+   }
+  ],
+  "rule": "pick a target from pool; 2 distractors from the same pool whose clip differs from the target's clip and from each other"
+ },
+ "read": [
+  {
+   "emoji": "🐶",
+   "text": "כֶּלֶב",
+   "clip": "W_kelev",
+   "sentence": false
+  },
+  {
+   "emoji": "🐘",
+   "text": "פִּיל",
+   "clip": "W_pil",
+   "sentence": false
+  },
+  {
+   "emoji": "🐫",
+   "text": "גָּמָל",
+   "clip": "W_gamal",
+   "sentence": false
+  },
+  {
+   "emoji": "🎂",
+   "text": "עוּגָה",
+   "clip": "W_uga",
+   "sentence": false
+  },
+  {
+   "emoji": "⚽",
+   "text": "כַּדּוּר",
+   "clip": "W_kadur",
+   "sentence": false
+  },
+  {
+   "emoji": "🌳",
+   "text": "גַּן",
+   "clip": "W_gan",
+   "sentence": false
+  },
+  {
+   "emoji": "🌳",
+   "text": "רִין וְלִיב בַּגַּן!",
+   "clip": "W5_sent",
+   "sentence": true
+  }
+ ],
+ "story": {
+  "clip": "W5_STORY",
+  "words": [
+   {
+    "text": "כֶּלֶב",
+    "clip": "W_kelev"
+   },
+   {
+    "text": "כַּדּוּר",
+    "clip": "W_kadur"
+   },
+   {
+    "text": "פִּיל",
+    "clip": "W_pil"
+   },
+   {
+    "text": "עוּגָה",
+    "clip": "W_uga"
+   },
+   {
+    "text": "גַּן",
+    "clip": "W_gan"
+   }
+  ]
+ },
+ "feedback": {
+  "praise": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "try_again": [
+   "T1",
+   "T2"
+  ],
+  "done": "DONE"
+ },
+ "audio": {
+  "DONE": "week1/DONE.mp3",
+  "L_gimel": "week5/L_gimel.mp3",
+  "L_kaf": "week5/L_kaf.mp3",
+  "L_pe": "week5/L_pe.mp3",
+  "P1": "week1/P1.mp3",
+  "P2": "week1/P2.mp3",
+  "P3": "week1/P3.mp3",
+  "S_ga": "week5/S_ga.mp3",
+  "S_ge": "week5/S_ge.mp3",
+  "S_gi": "week5/S_gi.mp3",
+  "S_go": "week5/S_go.mp3",
+  "S_gu": "week5/S_gu.mp3",
+  "S_ka": "week5/S_ka.mp3",
+  "S_ke": "week5/S_ke.mp3",
+  "S_ki": "week5/S_ki.mp3",
+  "S_ko": "week5/S_ko.mp3",
+  "S_ku": "week5/S_ku.mp3",
+  "S_pa": "week5/S_pa.mp3",
+  "S_pe": "week5/S_pe.mp3",
+  "S_pi": "week5/S_pi.mp3",
+  "S_po": "week5/S_po.mp3",
+  "S_pu": "week5/S_pu.mp3",
+  "T1": "week1/T1.mp3",
+  "T2": "week1/T2.mp3",
+  "V_sheva": "week5/V_sheva.mp3",
+  "W5_INTRO": "week5/W5_INTRO.mp3",
+  "W5_STORY": "week5/W5_STORY.mp3",
+  "W5_sent": "week5/W5_sent.mp3",
+  "W_gamal": "week5/W_gamal.mp3",
+  "W_gan": "week5/W_gan.mp3",
+  "W_kadur": "week5/W_kadur.mp3",
+  "W_kelev": "week5/W_kelev.mp3",
+  "W_pil": "week5/W_pil.mp3",
+  "W_uga": "week5/W_uga.mp3"
+ }
+}

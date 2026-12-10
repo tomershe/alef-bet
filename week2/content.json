@@ -1,0 +1,336 @@
+{
+ "week": 2,
+ "title": "שׁ נ ן ר ם · אִ",
+ "intro": {
+  "clip": "W2_INTRO"
+ },
+ "letters": [
+  {
+   "id": "shin",
+   "text": "שׁ",
+   "clip": "L_shin"
+  },
+  {
+   "id": "nun",
+   "text": "נ",
+   "clip": "L_nun"
+  },
+  {
+   "id": "nun_sofit",
+   "text": "ן",
+   "clip": "L_nun_sofit"
+  },
+  {
+   "id": "resh",
+   "text": "ר",
+   "clip": "L_resh"
+  },
+  {
+   "id": "mem_sofit",
+   "text": "ם",
+   "clip": "L_mem_sofit"
+  }
+ ],
+ "vowels": [
+  {
+   "id": "hiriq",
+   "text": "בִּ",
+   "clip": "V_hiriq"
+  }
+ ],
+ "listen": {
+  "letters": [
+   "shin",
+   "nun",
+   "nun_sofit",
+   "resh",
+   "mem_sofit"
+  ],
+  "syllables": [
+   {
+    "id": "shin-kamatz",
+    "cons": "shin",
+    "vowel": "kamatz",
+    "text": "שָׁ",
+    "clip": "S_sha",
+    "group": "new"
+   },
+   {
+    "id": "shin-patach",
+    "cons": "shin",
+    "vowel": "patach",
+    "text": "שַׁ",
+    "clip": "S_sha",
+    "group": "new"
+   },
+   {
+    "id": "shin-hiriq",
+    "cons": "shin",
+    "vowel": "hiriq",
+    "text": "שִׁ",
+    "clip": "S_shi",
+    "group": "new"
+   },
+   {
+    "id": "nun-kamatz",
+    "cons": "nun",
+    "vowel": "kamatz",
+    "text": "נָ",
+    "clip": "S_na",
+    "group": "new"
+   },
+   {
+    "id": "nun-patach",
+    "cons": "nun",
+    "vowel": "patach",
+    "text": "נַ",
+    "clip": "S_na",
+    "group": "new"
+   },
+   {
+    "id": "nun-hiriq",
+    "cons": "nun",
+    "vowel": "hiriq",
+    "text": "נִ",
+    "clip": "S_ni",
+    "group": "new"
+   },
+   {
+    "id": "resh-kamatz",
+    "cons": "resh",
+    "vowel": "kamatz",
+    "text": "רָ",
+    "clip": "S_ra",
+    "group": "new"
+   },
+   {
+    "id": "resh-patach",
+    "cons": "resh",
+    "vowel": "patach",
+    "text": "רַ",
+    "clip": "S_ra",
+    "group": "new"
+   },
+   {
+    "id": "resh-hiriq",
+    "cons": "resh",
+    "vowel": "hiriq",
+    "text": "רִ",
+    "clip": "S_ri",
+    "group": "new"
+   },
+   {
+    "id": "alef-hiriq",
+    "cons": "alef",
+    "vowel": "hiriq",
+    "text": "אִ",
+    "clip": "S_i",
+    "group": "review"
+   },
+   {
+    "id": "bet-hiriq",
+    "cons": "bet",
+    "vowel": "hiriq",
+    "text": "בִּ",
+    "clip": "S_bi",
+    "group": "review"
+   },
+   {
+    "id": "mem-hiriq",
+    "cons": "mem",
+    "vowel": "hiriq",
+    "text": "מִ",
+    "clip": "S_mi",
+    "group": "review"
+   },
+   {
+    "id": "lamed-hiriq",
+    "cons": "lamed",
+    "vowel": "hiriq",
+    "text": "לִ",
+    "clip": "S_li",
+    "group": "review"
+   },
+   {
+    "id": "tav-hiriq",
+    "cons": "tav",
+    "vowel": "hiriq",
+    "text": "תִּ",
+    "clip": "S_ti",
+    "group": "review"
+   }
+  ]
+ },
+ "play": {
+  "rounds": 10,
+  "choices": 3,
+  "pool": [
+   {
+    "text": "שָׁ",
+    "clip": "S_sha"
+   },
+   {
+    "text": "שַׁ",
+    "clip": "S_sha"
+   },
+   {
+    "text": "שִׁ",
+    "clip": "S_shi"
+   },
+   {
+    "text": "נָ",
+    "clip": "S_na"
+   },
+   {
+    "text": "נַ",
+    "clip": "S_na"
+   },
+   {
+    "text": "נִ",
+    "clip": "S_ni"
+   },
+   {
+    "text": "רָ",
+    "clip": "S_ra"
+   },
+   {
+    "text": "רַ",
+    "clip": "S_ra"
+   },
+   {
+    "text": "רִ",
+    "clip": "S_ri"
+   },
+   {
+    "text": "אִ",
+    "clip": "S_i"
+   },
+   {
+    "text": "בִּ",
+    "clip": "S_bi"
+   },
+   {
+    "text": "מִ",
+    "clip": "S_mi"
+   },
+   {
+    "text": "לִ",
+    "clip": "S_li"
+   },
+   {
+    "text": "תִּ",
+    "clip": "S_ti"
+   }
+  ],
+  "rule": "pick a target from pool; 2 distractors from the same pool whose clip differs from the target's clip and from each other"
+ },
+ "read": [
+  {
+   "emoji": "👩",
+   "text": "אִמָּא",
+   "clip": "W_ima",
+   "sentence": false
+  },
+  {
+   "emoji": "🕯️",
+   "text": "שַׁבָּת",
+   "clip": "W_shabat",
+   "sentence": false
+  },
+  {
+   "emoji": "🌴",
+   "text": "תָּמָר",
+   "clip": "W_tamar",
+   "sentence": false
+  },
+  {
+   "emoji": "⚓",
+   "text": "נָמָל",
+   "clip": "W_namal",
+   "sentence": false
+  },
+  {
+   "emoji": "👉",
+   "text": "שָׁם",
+   "clip": "W_sham",
+   "sentence": false
+  },
+  {
+   "emoji": "🎤",
+   "text": "אַבָּא שָׁר!",
+   "clip": "W2_sent",
+   "sentence": true
+  }
+ ],
+ "story": {
+  "clip": "W2_STORY",
+  "words": [
+   {
+    "text": "אַבָּא",
+    "clip": "W_aba"
+   },
+   {
+    "text": "אִמָּא",
+    "clip": "W_ima"
+   },
+   {
+    "text": "שַׁבָּת",
+    "clip": "W_shabat"
+   },
+   {
+    "text": "תָּמָר",
+    "clip": "W_tamar"
+   },
+   {
+    "text": "שָׁם",
+    "clip": "W_sham"
+   }
+  ]
+ },
+ "feedback": {
+  "praise": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "try_again": [
+   "T1",
+   "T2"
+  ],
+  "done": "DONE"
+ },
+ "audio": {
+  "DONE": "week1/DONE.mp3",
+  "L_mem_sofit": "week2/L_mem_sofit.mp3",
+  "L_nun": "week2/L_nun.mp3",
+  "L_nun_sofit": "week2/L_nun_sofit.mp3",
+  "L_resh": "week2/L_resh.mp3",
+  "L_shin": "week2/L_shin.mp3",
+  "P1": "week1/P1.mp3",
+  "P2": "week1/P2.mp3",
+  "P3": "week1/P3.mp3",
+  "S_bi": "week2/S_bi.mp3",
+  "S_i": "week2/S_i.mp3",
+  "S_li": "week2/S_li.mp3",
+  "S_mi": "week2/S_mi.mp3",
+  "S_na": "week2/S_na.mp3",
+  "S_ni": "week2/S_ni.mp3",
+  "S_ra": "week2/S_ra.mp3",
+  "S_ri": "week2/S_ri.mp3",
+  "S_sha": "week2/S_sha.mp3",
+  "S_shi": "week2/S_shi.mp3",
+  "S_ti": "week2/S_ti.mp3",
+  "T1": "week1/T1.mp3",
+  "T2": "week1/T2.mp3",
+  "V_hiriq": "week2/V_hiriq.mp3",
+  "W2_INTRO": "week2/W2_INTRO.mp3",
+  "W2_STORY": "week2/W2_STORY.mp3",
+  "W2_sent": "week2/W2_sent.mp3",
+  "W_aba": "week1/W_aba.mp3",
+  "W_ima": "week2/W_ima.mp3",
+  "W_namal": "week2/W_namal.mp3",
+  "W_shabat": "week2/W_shabat.mp3",
+  "W_sham": "week2/W_sham.mp3",
+  "W_tamar": "week2/W_tamar.mp3"
+ }
+}

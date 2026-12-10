@@ -1,0 +1,25 @@
+{
+ "weeks": [
+  {
+   "week": 1,
+   "content": "week1/content.json"
+  },
+  {
+   "week": 2,
+   "content": "week2/content.json"
+  },
+  {
+   "week": 3,
+   "content": "week3/content.json"
+  },
+  {
+   "week": 4,
+   "content": "week4/content.json"
+  },
+  {
+   "week": 5,
+   "content": "week5/content.json"
+  }
+ ],
+ "note": "Clip paths in each content.json 'audio' map are relative to this folder; later weeks reuse earlier clips (e.g. week2 uses week1/W_aba.mp3)."
+}
