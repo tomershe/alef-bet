@@ -2,6 +2,19 @@
   "use strict";
 
   var WELCOME_PATH = "week1/WELCOME.mp3";
+
+  function rootUrl() {
+    var path = location.pathname || "/";
+    if (!path.endsWith("/")) {
+      if (/\.[a-z0-9]+$/i.test(path)) path = path.replace(/[^/]+$/, "");
+      else path += "/";
+    }
+    return location.origin + path;
+  }
+
+  function siteUrl(rel) {
+    return rootUrl() + String(rel || "").replace(/^\//, "");
+  }
   var WHO_KEY = "alef-bet-who";
   var ROUND_MS = 2000;
   var LESSON_ROUNDS = 5;
@@ -363,27 +376,34 @@
 
   function unlock() {
     hadGesture = true;
-    var ctx = ensureContext();
-    if (!ctx) return;
-    if (ctx.state === "suspended") ctx.resume();
     try {
+      var ctx = ensureContext();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        var pending = ctx.resume();
+        if (pending && pending.catch) pending.catch(function () {});
+      }
       var silence = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
       var src = ctx.createBufferSource();
       src.buffer = silence;
       src.connect(ctx.destination);
       src.start(0);
-    } catch (err) { /* silent unlock only */ }
+    } catch (err) { /* audio must never block a tap */ }
   }
 
   function rememberAudio(path) {
-    if (htmlAudio.has(path)) return htmlAudio.get(path);
-    var audio = new Audio(path);
-    audio.preload = "auto";
-    audio.playsInline = true;
-    audio.setAttribute("playsinline", "");
-    audio.load();
-    htmlAudio.set(path, audio);
-    return audio;
+    try {
+      var url = /^https?:/i.test(path) ? path : siteUrl(path);
+      if (htmlAudio.has(url)) return htmlAudio.get(url);
+      var audio = new Audio();
+      audio.preload = "none";
+      audio.setAttribute("playsinline", "");
+      audio.src = url;
+      htmlAudio.set(url, audio);
+      return audio;
+    } catch (err) {
+      return null;
+    }
   }
 
   function preloadPaths(paths) {
@@ -402,8 +422,9 @@
   }
 
   function pathFor(clip) {
-    if (clip === "WELCOME") return WELCOME_PATH;
-    return activeAudio[clip] || null;
+    if (clip === "WELCOME") return siteUrl(WELCOME_PATH);
+    var rel = activeAudio[clip];
+    return rel ? siteUrl(rel) : null;
   }
 
   function clearPlaying() {
@@ -425,6 +446,8 @@
   }
 
   function playClip(clip, el) {
+    hadGesture = true;
+    try { unlock(); } catch (err) { /* ignore */ }
     if (!hadGesture) return;
     var path = pathFor(clip);
     if (!path) return;
@@ -703,13 +726,22 @@
   }
 
   function enterProfile(id) {
+    if (!PROFILES[id]) return;
     profileId = id;
-    try { localStorage.setItem(WHO_KEY, id); } catch (err) { /* ignore */ }
+    try { localStorage.setItem(WHO_KEY, id); } catch (err) { /* private mode */ }
     progress = loadProgress(id);
     document.getElementById("chooser").hidden = true;
     document.getElementById("shell").hidden = false;
     document.getElementById("dad-panel").hidden = true;
-    closeLesson();
+    document.getElementById("who").textContent = PROFILES[id].name;
+    document.getElementById("hello").textContent = PROFILES[id].hello;
+    if (!indexData || !lessons.length) return;
+    try { closeLesson(); } catch (err) { /* map renders again when content arrives */ }
+  }
+
+  function chooseProfile(id) {
+    if (!id) return;
+    try { enterProfile(id); } catch (err) { /* never let audio or storage block the map */ }
   }
 
   function showChooser() {
@@ -720,15 +752,11 @@
   }
 
   function boot() {
-    document.addEventListener("pointerdown", unlock, { capture: true });
-    document.addEventListener("keydown", unlock, { capture: true });
-    rememberAudio(WELCOME_PATH);
-
     document.body.addEventListener("click", function (event) {
       var button = event.target.closest("[data-clip]");
       if (!button || button.disabled) return;
-      unlock();
-      playClip(button.dataset.clip, button);
+      try { unlock(); } catch (err) { /* ignore */ }
+      try { playClip(button.dataset.clip, button); } catch (err) { /* ignore */ }
     });
 
     document.getElementById("choices").addEventListener("click", function (event) {
@@ -752,12 +780,13 @@
       closeLesson();
     });
 
-    document.getElementById("chooser").addEventListener("click", function (event) {
+    function onProfileTap(event) {
       var button = event.target.closest("[data-profile]");
       if (!button) return;
-      unlock();
-      enterProfile(button.dataset.profile);
-    });
+      chooseProfile(button.getAttribute("data-profile"));
+    }
+    document.getElementById("chooser").addEventListener("pointerup", onProfileTap);
+    document.getElementById("chooser").addEventListener("click", onProfileTap);
 
     document.getElementById("who").addEventListener("click", function () {
       showChooser();
@@ -824,13 +853,13 @@
 
   function bootData() {
     document.getElementById("load-error").hidden = true;
-    fetch("index.json").then(function (res) {
+    fetch(siteUrl("index.json")).then(function (res) {
       if (!res.ok) throw new Error("index");
       return res.json();
     }).then(function (catalog) {
       indexData = catalog;
       return Promise.all((catalog.weeks || []).map(function (item) {
-        return fetch(item.content).then(function (res) {
+        return fetch(siteUrl(item.content)).then(function (res) {
           if (!res.ok) throw new Error("week");
           return res.json();
         }).then(function (data) {
@@ -842,7 +871,8 @@
       renderJumps();
       var saved = null;
       try { saved = localStorage.getItem(WHO_KEY); } catch (err) { saved = null; }
-      if (saved && PROFILES[saved]) enterProfile(saved);
+      if (profileId && PROFILES[profileId]) chooseProfile(profileId);
+      else if (saved && PROFILES[saved]) chooseProfile(saved);
       else showChooser();
     }).catch(function () {
       document.getElementById("load-error").hidden = false;
