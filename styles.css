@@ -809,3 +809,94 @@ main {
   font-size: 2.6rem;
   letter-spacing: 0.12em;
 }
+
+/* ---- Visual refresh: sky, mascots, per-girl colours, confetti ---- */
+:root {
+  --sky-top: #bfe6f5;
+  --cloud: rgba(255, 255, 255, 0.85);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky-top: #16202f;
+    --cloud: rgba(255, 255, 255, 0.07);
+  }
+}
+
+body {
+  background:
+    radial-gradient(220px 60px at 12% 64px, var(--cloud) 60%, transparent 71%),
+    radial-gradient(300px 80px at 88% 44px, var(--cloud) 60%, transparent 71%),
+    radial-gradient(180px 52px at 62% 118px, var(--cloud) 60%, transparent 71%),
+    linear-gradient(var(--sky-top), var(--bg) 340px),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Each girl's colour follows her through the app */
+body[data-profile="liv"] {
+  --accent: #1f8a84;
+  --accent-deep: #14665f;
+}
+@media (prefers-color-scheme: dark) {
+  body[data-profile="liv"] {
+    --accent: #3ec6bb;
+    --accent-deep: #1f8a84;
+    --on-accent: #0c2422;
+  }
+}
+
+.profile-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 6.4rem;
+  padding: 0.5rem 1rem;
+}
+.pick-mascot { display: inline-flex; }
+.pick-mascot .mascot-svg { width: 4.6rem; height: auto; display: block; }
+
+.hello-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+.hello-mascot { display: none; }
+.hello-mascot .mascot-svg { width: 3.6rem; height: auto; display: block; }
+body[data-profile="rin"] .mascot-rin,
+body[data-profile="liv"] .mascot-liv {
+  display: inline-flex;
+  animation: mascot-bob 2.6s ease-in-out infinite;
+}
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti span {
+  position: absolute;
+  top: -4vh;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: confetti-fall 2.6s ease-in forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(108vh) rotate(640deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello-mascot { animation: none !important; }
+  .confetti span { animation: none; display: none; }
+}

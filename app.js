@@ -60,7 +60,14 @@
     timer: 0,
     mistakes: 0,
     lastPraise: "",
-    lastTry: ""
+    lastTry: "",
+    // Retry round: items missed in the main round, replayed at the end.
+    missed: [],
+    retry: false,
+    retryFixed: 0,
+    roundMistake: false,
+    pool: null,
+    choices: 3
   };
 
   function shuffle(list) {
@@ -92,6 +99,27 @@
       var distractors = [];
       shuffle(pool).forEach(function (item) {
         if (distractors.length >= choiceCount - 1) return;
+        if (item.id === target.id) return;
+        if (used[item.clip]) return;
+        used[item.clip] = true;
+        distractors.push(item);
+      });
+      return { target: target, choices: shuffle([target].concat(distractors)) };
+    });
+  }
+
+  // Build a short retry round from the items the child missed, with
+  // distractors drawn from the full pool (same shape as buildRounds).
+  function buildRetryRounds(missed, pool, choiceCount) {
+    var items = (pool || []).map(function (item, index) {
+      return { id: String(item.id != null ? item.id : index), text: item.text, clip: item.clip };
+    });
+    return shuffle(missed.slice()).map(function (target) {
+      var used = {};
+      used[target.clip] = true;
+      var distractors = [];
+      shuffle(items).forEach(function (item) {
+        if (distractors.length >= (choiceCount || 3) - 1) return;
         if (item.id === target.id) return;
         if (used[item.clip]) return;
         used[item.clip] = true;
@@ -445,7 +473,8 @@
     }
   }
 
-  function playClip(clip, el) {
+  // onDone runs only if this clip plays to the end (a new clip cancels it).
+  function playClip(clip, el, onDone) {
     hadGesture = true;
     try { unlock(); } catch (err) { /* ignore */ }
     if (!hadGesture) return;
@@ -466,6 +495,7 @@
     media.onended = function () {
       if (token !== playToken) return;
       clearPlaying();
+      if (onDone) onDone();
     };
     try { media.currentTime = 0; } catch (err) { /* starts at 0 */ }
     var pending = media.play();
@@ -486,6 +516,7 @@
     var round = state.rounds[state.round];
     state.phase = "ask";
     state.target = round.target;
+    state.roundMistake = false;
     var box = document.getElementById("choices");
     var replay = document.getElementById("replay");
     box.hidden = false;
@@ -525,7 +556,22 @@
   function advance(autoplay) {
     clearTimer();
     state.round += 1;
-    if (state.round >= state.rounds.length) celebrate(starsFromMistakes(state.mistakes));
+    if (state.round >= state.rounds.length) {
+      // Main round done and something was missed: replay only the missed
+      // items instead of going straight to the stars. The original misses
+      // still count in state.mistakes, so the stars do not change.
+      if (!state.retry && state.missed.length) {
+        state.retry = true;
+        state.retryFixed = 0;
+        state.rounds = buildRetryRounds(state.missed, state.pool, state.choices);
+        state.total = state.rounds.length;
+        state.round = 0;
+        showRound(autoplay);
+        setStatus("🔁 Πάμε ξανά αυτά που χάσαμε!");
+        return;
+      }
+      celebrate(starsFromMistakes(state.mistakes));
+    }
     else showRound(autoplay);
   }
 
@@ -535,6 +581,12 @@
     state.mistakes = 0;
     state.stars = 0;
     state.round = 0;
+    state.missed = [];
+    state.retry = false;
+    state.retryFixed = 0;
+    state.roundMistake = false;
+    state.pool = playSpec.pool || null;
+    state.choices = playSpec.choices || 3;
     state.rounds = readyRounds || buildRounds(playSpec);
     state.total = state.rounds.length;
     state.phase = "ask";
@@ -653,8 +705,25 @@
     for (var i = 1; i <= 3; i++) marks += i <= earned ? "⭐" : "☆";
     document.getElementById("celebrate-stars").textContent = marks;
     document.getElementById("celebrate").hidden = false;
+    confettiBurst();
     var done = weekData(openLesson.week).feedback && weekData(openLesson.week).feedback.done;
     if (done) playClip(done, null);
+  }
+
+  function confettiBurst() {
+    var box = document.getElementById("confetti");
+    if (!box) return;
+    var colors = ["#e15d3a", "#1f8a84", "#f4c95d", "#7a4ea3", "#2f9e62", "#f28c28"];
+    box.innerHTML = "";
+    for (var i = 0; i < 36; i++) {
+      var piece = document.createElement("span");
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.45) + "s";
+      piece.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+      box.appendChild(piece);
+    }
+    setTimeout(function () { box.innerHTML = ""; }, 3400);
   }
 
   function heardCount() {
@@ -681,11 +750,12 @@
   function onCorrect(button) {
     state.phase = "locked";
     state.stars += 1;
+    if (state.retry && !state.roundMistake) state.retryFixed += 1;
     button.classList.add("is-yes");
     document.querySelectorAll("#choices .choice").forEach(function (choice) { choice.disabled = true; });
     document.getElementById("replay").disabled = true;
     renderScore();
-    setStatus("⭐ Μπράβο!");
+    setStatus(state.retry ? "⭐ Μπράβο! 🔁 " + state.retryFixed + "/" + state.total : "⭐ Μπράβο!");
     var praise = (weekData(openLesson.week).feedback && weekData(openLesson.week).feedback.praise) || [];
     if (praise.length) {
       var clip = pickDifferent(praise, state.lastPraise);
@@ -700,14 +770,31 @@
 
   function onWrong(button) {
     state.mistakes += 1;
+    state.roundMistake = true;
+    // Remember the missed item (once) for the retry round at the end.
+    if (state.target) {
+      var already = false;
+      state.missed.forEach(function (item) { if (item.id === state.target.id) already = true; });
+      if (!already) state.missed.push(state.target);
+    }
     button.classList.add("is-out");
     button.disabled = true;
     setStatus("🙂 Δοκίμασε ξανά");
     var again = (weekData(openLesson.week).feedback && weekData(openLesson.week).feedback.try_again) || [];
-    if (!again.length) return;
-    var clip = pickDifferent(again, state.lastTry);
-    state.lastTry = clip;
-    playClip(clip, null);
+    var replay = document.getElementById("replay");
+    // After the "try again" sound, replay the correct sound so the child
+    // hears the right answer before moving on. If the child taps another
+    // choice first, the new clip cancels this replay (playToken guard).
+    if (again.length) {
+      var clip = pickDifferent(again, state.lastTry);
+      state.lastTry = clip;
+      playClip(clip, null, function () {
+        if (state.phase !== "ask" || !state.target) return;
+        playClip(state.target.clip, replay);
+      });
+    } else if (state.target) {
+      playClip(state.target.clip, replay);
+    }
   }
 
   function buildLessons() {
@@ -728,6 +815,7 @@
   function enterProfile(id) {
     if (!PROFILES[id]) return;
     profileId = id;
+    document.body.dataset.profile = id;
     try { localStorage.setItem(WHO_KEY, id); } catch (err) { /* private mode */ }
     progress = loadProgress(id);
     document.getElementById("chooser").hidden = true;
