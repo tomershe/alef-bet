@@ -39,10 +39,15 @@
  *   are all ignored. `close` is true when not ok but edit distance is 1
  *   (UI can say "almost!" in Greek instead of a plain wrong).
  *
- * startListening({ lang, onResult, onError, onEnd }) -> { stop, abort } | null
+ * startListening({ lang, interimResults, onResult, onInterim, onError,
+ *                  onEnd, onAudioStart, onSoundStart, onSpeechStart,
+ *                  onNoMatch }) -> { stop, abort } | null
  *   Wraps SpeechRecognition / webkitSpeechRecognition. Defaults:
- *   lang 'he-IL', interimResults false, continuous false,
- *   maxAlternatives 5. Returns null when the API is absent.
+ *   lang 'he-IL', interimResults false (pass true to get onInterim
+ *   callbacks while the child is still speaking — iOS Safari may
+ *   never deliver a final result, so the app enables this),
+ *   continuous false, maxAlternatives 5.
+ *   Returns null when the API is absent.
  *   Never throws — not on missing API, not on a throwing constructor,
  *   not from stop(). Call it synchronously inside the tap handler:
  *   iOS Safari requires the user gesture.
@@ -61,7 +66,14 @@
  *       'language-not-supported'
  *       'aborted'              stopped before a result
  *       'unknown'              anything else; raw string in .error
+ *     onInterim({ transcript, alternatives, confidence }) — only when
+ *       interimResults:true; may fire repeatedly before onResult.
+ *     onAudioStart/onSoundStart/onSpeechStart() — mic is live / sound /
+ *       speech detected (not every browser fires all of these).
+ *     onNoMatch() — recognizer heard something but matched nothing.
  *     onEnd() — fired once when recognition ends (also after an error).
+ *       An onEnd with no prior onResult/onError means "heard nothing":
+ *       callers must treat it as no-speech, never as silence/hang.
  *
  * speechSupported() -> boolean
  *   True if a SpeechRecognition constructor exists. NOTE: on iOS the
@@ -306,9 +318,13 @@
     var Ctor = recognitionCtor();
     if (!Ctor) return null;
 
-    var onResult = typeof opts.onResult === 'function' ? opts.onResult : null;
-    var onError = typeof opts.onError === 'function' ? opts.onError : null;
-    var onEnd = typeof opts.onEnd === 'function' ? opts.onEnd : null;
+    function cb(name) {
+      return typeof opts[name] === 'function' ? opts[name] : null;
+    }
+    var onResult = cb('onResult'), onInterim = cb('onInterim');
+    var onError = cb('onError'), onEnd = cb('onEnd');
+    var onAudioStart = cb('onAudioStart'), onSoundStart = cb('onSoundStart');
+    var onSpeechStart = cb('onSpeechStart'), onNoMatch = cb('onNoMatch');
 
     function call(fn, arg) {
       if (!fn) return;
@@ -323,41 +339,63 @@
       return null;
     }
 
-    var delivered = false;
-    var ended = false;
+    var delivered = false;   // a final result was handed to onResult
+    var errored = false;     // onError already fired (fire at most once)
+    var ended = false;       // onEnd already fired (fire at most once)
+
+    function payloadOf(result) {
+      var alternatives = [];
+      var confidence = null;
+      for (var i = 0; i < result.length; i++) {
+        var alt = result[i];
+        if (alt && typeof alt.transcript === 'string' && alt.transcript) {
+          alternatives.push(alt.transcript);
+          if (i === 0 && typeof alt.confidence === 'number' && alt.confidence > 0) {
+            confidence = alt.confidence;
+          }
+        }
+      }
+      if (alternatives.length === 0) return null;
+      return {
+        transcript: alternatives[0],
+        alternatives: alternatives,
+        confidence: confidence
+      };
+    }
 
     try {
       recognition.lang = opts.lang || 'he-IL';
-      recognition.interimResults = false;
+      recognition.interimResults = opts.interimResults === true;
       recognition.continuous = false;
       recognition.maxAlternatives = 5;
+
+      recognition.onaudiostart = function () { call(onAudioStart); };
+      recognition.onsoundstart = function () { call(onSoundStart); };
+      recognition.onspeechstart = function () { call(onSpeechStart); };
+      recognition.onnomatch = function () { call(onNoMatch); };
 
       recognition.onresult = function (event) {
         if (delivered || !event || !event.results) return;
         var index = typeof event.resultIndex === 'number' ? event.resultIndex : 0;
-        var result = event.results[index] || event.results[0];
-        if (!result || result.isFinal === false) return;
-        var alternatives = [];
-        var confidence = null;
-        for (var i = 0; i < result.length; i++) {
-          var alt = result[i];
-          if (alt && typeof alt.transcript === 'string') {
-            alternatives.push(alt.transcript);
-            if (i === 0 && typeof alt.confidence === 'number' && alt.confidence > 0) {
-              confidence = alt.confidence;
-            }
+        if (index < 0 || index >= event.results.length) index = 0;
+        for (var i = index; i < event.results.length; i++) {
+          var result = event.results[i];
+          if (!result) continue;
+          var payload = payloadOf(result);
+          if (!payload) continue;
+          if (result.isFinal === false) {
+            call(onInterim, payload);
+          } else {
+            delivered = true;
+            call(onResult, payload);
+            return;
           }
         }
-        if (alternatives.length === 0) return;
-        delivered = true;
-        call(onResult, {
-          transcript: alternatives[0],
-          alternatives: alternatives,
-          confidence: confidence
-        });
       };
 
       recognition.onerror = function (event) {
+        if (errored || delivered) return;
+        errored = true;
         var raw = (event && event.error) || 'unknown';
         call(onError, { code: ERROR_CODES[raw] || 'unknown', error: raw });
       };
@@ -370,7 +408,10 @@
 
       recognition.start();
     } catch (e2) {
-      call(onError, { code: 'unknown', error: String((e2 && e2.name) || e2) });
+      if (!errored) {
+        errored = true;
+        call(onError, { code: 'unknown', error: String((e2 && e2.name) || e2) });
+      }
       return null;
     }
 
@@ -386,7 +427,6 @@
       }
     };
   }
-
   return {
     normalizeHebrew: normalizeHebrew,
     matchSpoken: matchSpoken,

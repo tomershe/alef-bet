@@ -625,6 +625,13 @@ body[data-profile="liv"] #mascot{background-image:var(--mascot-liv)}
   border-radius:999px;padding:8px 22px;width:fit-content;max-width:100%;
   box-shadow:0 5px 0 var(--good-d);animation:pop .3s ease-out}
 .heard-box .he{font-size:30px;line-height:1.4}
+/* record-and-compare mode: orange mic so the switch is visible */
+.mic-btn.record-mode{background:radial-gradient(circle at 34% 28%,#ffd54f,#ff9800 55%,#e65100);
+  box-shadow:0 10px 0 #bf360c,0 20px 30px rgba(230,81,0,.4),inset 0 5px 0 rgba(255,255,255,.5)}
+.mic-btn.recording{animation:micPulse .55s ease-in-out infinite}
+.heard-box.warn{background:#fff6d6;border-color:#ffb300;box-shadow:0 5px 0 #ff8f00;color:#6d4c00}
+.compare-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.compare-row .hear-btn{margin:0}
 
 /* ---------- feedback banner + flying star ---------- */
 #game-feedback{margin-top:18px;border-radius:30px;padding:18px 20px;

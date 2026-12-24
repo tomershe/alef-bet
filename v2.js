@@ -6,7 +6,7 @@
    localStorage "alef-bet-<girl>" {nodes, streak, unlockAll, boost, v2}. */
 (function () {
 "use strict";
-var VERSION = "alef-bet-v2-hotfix1-2026-12-24";
+var VERSION = "alef-bet-v2-speechfix-2026-12-24";
 var C = window.AB_CONTENT || { letters: [], vowels: [], words: [], sentences: [], phrases: {} };
 var SP = window.AB_SPEECH || null;
 
@@ -803,6 +803,7 @@ function openGame(title) {
   window.scrollTo(0, 0);
 }
 function closeGame() {
+  teardownSpeak();
   gameGen++;
   if (game && game.timer) clearTimeout(game.timer);
   stopListening(); stopRecording();
@@ -1002,6 +1003,7 @@ function choiceGrid(ex, renderChoice, isCorrect) {
   return grid;
 }
 function renderExercise() {
+  teardownSpeak();
   gameGen++;
   stopListening(); stopRecording();
   var ex = game.exercises[game.i];
@@ -1238,7 +1240,13 @@ function renderBuildSentence(ex, body) {
   body.appendChild(tilesBox);
 }
 
-/* --- read aloud: speech recognition + record fallback --- */
+/* --- read aloud: speech recognition + record fallback ---
+   iOS Safari exposes webkitSpeechRecognition but it is unreliable
+   (Siri/dictation dependent; may never fire a final result, or any
+   event at all). So: hard 7s timeout, interim results accepted,
+   every error/end path lands on a clear Greek message, and after a
+   timeout / hard error / 2 failures the mic becomes record-and-
+   compare for the rest of the session. The UI can never hang. */
 var listenCtl = null, recorder = null, recStream = null, recChunks = [], recUrl = null;
 function stopListening() { if (listenCtl) { try { if (listenCtl.abort) listenCtl.abort(); else listenCtl.stop(); } catch (e) {} listenCtl = null; } }
 function stopRecording() {
@@ -1246,8 +1254,20 @@ function stopRecording() {
   if (recStream) { recStream.getTracks().forEach(function (tr) { tr.stop(); }); recStream = null; }
   recorder = null;
 }
+/* Session-level speech state: once recognition proves broken on this
+   device, don't make the child wait through it again next exercise. */
+var speechFailCount = 0, speechRecordMode = false, speakTeardown = null;
+function teardownSpeak() {
+  if (speakTeardown) { var f = speakTeardown; speakTeardown = null; try { f(); } catch (e) {} }
+}
 function renderSpeak(ex, body) {
-  var t = ex.target, mistakes = 0, noSpeech = 0, gen = gameGen;
+  var t = ex.target, mistakes = 0, gen = gameGen;
+  var dead = false, done = false;
+  var listening = false, attempt = 0, listenTimer = null, graceTimer = null;
+  var recording = false, gettingMic = false, myRecorder = null, myStream = null;
+  var chunks = [], chosenMime = "", blobUrl = null, playAudio = null;
+  var recTimer = null, countTimer = null;
+
   body.appendChild(el("div", "prompt-emoji", t.emoji || "🎤"));
   body.appendChild(el("div", "prompt-word he" + (ex.sentence ? " sentence" : ""), t.he));
   body.appendChild(el("p", "prompt-sub", t.el || ""));
@@ -1262,111 +1282,388 @@ function renderSpeak(ex, body) {
   var fallbackRow = el("div", "action-row");
   body.appendChild(fallbackRow);
 
-  function succeed(heardText) {
-    if (gen !== gameGen) return;
-    if (game && game.answered) return;
-    progress.v2.spoken++;
-    answer(ex, true, mistakes === 0, mic,
-      heardText ? "Άκουσα: <span class='he'>" + heardText + "</span> ✔" : "");
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  function fail(heardText) {
-    if (gen !== gameGen) return;
-    mistakes++;
-    answer(ex, false, false);
-    feedback(false, (heardText ? "Άκουσα: <span class='he'>" + heardText + "</span><br>" : "") +
-      "Δοκίμασε ξανά, αργά και καθαρά 🎤");
-    if (mistakes >= 2) showFallback();
+  function setHeard(msg, heText, warn) {
+    heard.innerHTML = "";
+    heard.className = "heard-box" + (warn ? " warn" : "");
+    if (msg) heard.appendChild(document.createTextNode(msg));
+    if (heText) {
+      var sp = el("span", "he", heText);
+      heard.appendChild(sp);
+    }
+  }
+  function recordLabel() { micLabel.textContent = "Πάτα το μικρόφωνο για να ηχογραφήσεις τη φωνή σου! 🎧"; }
+  function idleLabel() {
+    if (speechRecordMode) recordLabel();
+    else micLabel.textContent = "Πάτα και διάβασε δυνατά!";
   }
   function showFallback() {
     if (fallbackRow.children.length) return;
     var selfBtn = el("button", "action-btn secondary", "✔ Το διάβασα σωστά");
     selfBtn.type = "button";
-    selfBtn.addEventListener("click", function () { if (!game.rocket) mistakes++; succeed(""); });
+    selfBtn.addEventListener("click", function () {
+      if (done || (game && game.answered)) return;
+      if (!game.rocket) mistakes++;
+      succeed("");
+    });
     fallbackRow.appendChild(selfBtn);
   }
-  var supported = SP && SP.speechSupported();
-  if (!supported) {
-    micLabel.textContent = "Ηχογράφησε τη φωνή σου και άκουσέ την! 🎧";
+  /* Switch the mic to record-and-compare (rest of session) + self-check. */
+  function enterRecordMode(msg) {
+    speechRecordMode = true;
+    mic.classList.add("record-mode");
+    mic.classList.remove("listening");
+    if (msg) setHeard(msg, "", true);
+    recordLabel();
     showFallback();
   }
-  mic.addEventListener("click", function () {
-    sfx("micStart");
-    if (supported && SP) {
-      stopListening();
-      mic.classList.add("listening");
-      micLabel.textContent = "Ακούω… μίλα τώρα! 👂";
-      heard.innerHTML = "";
-      listenCtl = SP.startListening({
-        lang: "he-IL",
-        onResult: function (res) {
-          if (gen !== gameGen) return;
-          var alts = (res && res.alternatives) || (res && res.transcript ? [res.transcript] : []);
-          mic.classList.remove("listening");
-          micLabel.textContent = "Πάτα και διάβασε δυνατά!";
-          var best = null;
-          (alts || []).forEach(function (a) {
-            var r = SP.matchSpoken(a, t.plain);
-            if (!best || r.score > best.r.score) best = { r: r, heard: a };
-          });
-          if (best && best.r.ok) succeed(best.heard);
-          else fail(best ? best.heard : "");
-        },
-        onError: function (err) {
-          if (gen !== gameGen) return;
-          var code = (err && err.code) || err;
-          mic.classList.remove("listening");
-          micLabel.textContent = "Πάτα και διάβασε δυνατά!";
-          if (code === "permission-denied" || code === "not-allowed" || code === "service-not-allowed" || code === "language-not-supported") {
-            toast("🎤 Χρειάζεται άδεια μικροφώνου", 3000);
-            supported = false; showFallback();
-          } else if (code === "no-speech") {
-            noSpeech++;
-            toast("👂 Δεν άκουσα τίποτα — πιο δυνατά!", 2600);
-            if (noSpeech >= 2) showFallback();
-          } else {
-            toast("🎤 Κάτι πήγε στραβά, δοκίμασε ξανά", 2600);
-            showFallback();
-          }
-        },
-        onEnd: function () { mic.classList.remove("listening"); }
-      });
-      if (!listenCtl) { supported = false; mic.classList.remove("listening"); showFallback(); }
-    } else {
-      /* record-and-compare fallback */
-      if (recorder && recorder.state === "recording") { stopRecording(); return; }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showFallback(); return; }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        if (gen !== gameGen) { stream.getTracks().forEach(function (tr) { tr.stop(); }); return; }
-        recStream = stream; recChunks = [];
-        recorder = new MediaRecorder(stream);
-        recorder.ondataavailable = function (e) { if (e.data.size) recChunks.push(e.data); };
-        var recMime = recorder.mimeType || "audio/mp4";
-        recorder.onstop = function () {
-          if (gen !== gameGen) return;
-          mic.classList.remove("listening");
-          micLabel.textContent = "Άκου τη φωνή σου! 🎧";
-          if (recUrl) URL.revokeObjectURL(recUrl);
-          recUrl = URL.createObjectURL(new Blob(recChunks, { type: recMime }));
-          heard.innerHTML = "";
-          var play = el("button", "action-btn secondary", "▶️ Η φωνή μου");
-          play.type = "button";
-          play.addEventListener("click", function () { new Audio(recUrl).play(); });
-          heard.appendChild(play);
-          showFallback();
-          if (recStream) { recStream.getTracks().forEach(function (tr) { tr.stop(); }); recStream = null; }
-        };
-        recorder.start();
-        mic.classList.add("listening");
-        micLabel.textContent = "Ηχογραφώ… διάβασε! Πάτα ξανά για τέλος";
-        var recInst = recorder;
-        setTimeout(function () { if (recorder === recInst && recorder.state === "recording") stopRecording(); }, 8000);
-      }).catch(function () {
-        if (gen !== gameGen) return;
-        toast("🎤 Χρειάζεται άδεια μικροφώνου", 3000);
-        showFallback();
-      });
+  /* hard = recognition is unusable here (timeout/permission/service/
+     language/no mic): record mode now. Soft failures get one retry. */
+  function noteFailure(hard, msg) {
+    speechFailCount++;
+    if (hard || speechFailCount >= 2) enterRecordMode(msg);
+    else {
+      setHeard(msg, "", true);
+      micLabel.textContent = "Πάτα το μικρόφωνο και δοκίμασε ξανά! 🎤";
     }
+  }
+  function clearListenTimers() {
+    if (listenTimer) { clearTimeout(listenTimer); listenTimer = null; }
+    if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+  }
+  function stopAttempt() {
+    attempt++; listening = false; clearListenTimers();
+    mic.classList.remove("listening");
+    stopListening();
+  }
+  function succeed(heardText) {
+    if (dead || gen !== gameGen || done) return;
+    if (game && game.answered) return;
+    done = true;
+    stopAttempt();
+    if (recording) stopRec();
+    mic.textContent = "🎤";
+    micLabel.textContent = "Μπράβο! 🎉";
+    progress.v2.spoken++;
+    answer(ex, true, mistakes === 0, mic,
+      heardText ? "Άκουσα: <span class='he'>" + esc(heardText) + "</span> ✔" : "");
+  }
+  function fail(heardText) {
+    if (dead || gen !== gameGen || done) return;
+    if (game && game.answered) return;
+    mistakes++;
+    answer(ex, false, false);
+    feedback(false, (heardText ? "Άκουσα: <span class='he'>" + esc(heardText) + "</span><br>" : "") +
+      "Δοκίμασε ξανά, αργά και καθαρά 🎤");
+    idleLabel();
+    if (mistakes >= 2) showFallback();
+  }
+  function judge(alts) {
+    var r = SP.matchSpoken((alts && alts[0]) || "", t.plain, alts || []);
+    if (r.ok) succeed(r.heard);
+    else fail(r.heard);
+  }
+
+  var supported = !!(SP && SP.speechSupported());
+  if (!supported || speechRecordMode) {
+    enterRecordMode("");
+    micLabel.textContent = "Ηχογράφησε τη φωνή σου και άκουσέ την! 🎧";
+  }
+
+  /* ---------- speech recognition attempt ---------- */
+  function startRecognition() {
+    if (listening) return; /* double-tap while listening: ignore, no double count */
+    listening = true;
+    var my = ++attempt, settled = false, ctl = null;
+    var interimHeard = "", interimAlts = [];
+    function alive() { return !dead && !done && gen === gameGen && my === attempt && !settled; }
+    function finish() {
+      settled = true; listening = false; clearListenTimers();
+      mic.classList.remove("listening");
+    }
+    /* Immediate visible state, synchronously in the tap handler. */
+    mic.classList.add("listening");
+    micLabel.textContent = "Ακούω… μίλα τώρα! 👂";
+    setHeard("", "", false);
+    /* Hard timeout: iOS may fire nothing at all. Never hang. */
+    listenTimer = setTimeout(function () {
+      if (!alive()) return;
+      finish();
+      if (ctl) { try { ctl.abort(); } catch (e) {} }
+      if (listenCtl === ctl) listenCtl = null;
+      /* A correct interim heard just before the deadline still counts:
+         judge it instead of discarding it into the timeout path. */
+      if (interimHeard && SP.matchSpoken(interimAlts[0] || "", t.plain, interimAlts).ok) {
+        judge(interimAlts); return;
+      }
+      noteFailure(true, "⏰ Δεν άκουσα απάντηση. Κανένα πρόβλημα — ηχογράφησε τη φωνή σου! 🎧");
+      toast("⏰ Δεν άκουσα απάντηση — ηχογράφησε τη φωνή σου! 🎧", 3200);
+    }, 7000);
+    function heardSomething() {
+      if (alive()) micLabel.textContent = "Σε ακούω! 🎤 Μίλα τώρα!";
+    }
+    function noSpeech() {
+      noteFailure(false, "👂 Δεν άκουσα τίποτα. Πιο δυνατά και κοντά στο μικρόφωνο!");
+    }
+    ctl = SP.startListening({
+      lang: "he-IL",
+      interimResults: true,
+      onAudioStart: heardSomething,
+      onSoundStart: heardSomething,
+      onSpeechStart: heardSomething,
+      onInterim: function (res) {
+        if (!alive() || !res) return;
+        interimAlts = res.alternatives || (res.transcript ? [res.transcript] : []);
+        var r = SP.matchSpoken(interimAlts[0] || "", t.plain, interimAlts);
+        interimHeard = r.heard || res.transcript || "";
+        if (interimHeard) setHeard("Άκουσα: ", interimHeard, false);
+        micLabel.textContent = "Σε ακούω! 🎤";
+        if (r.ok) {
+          /* Strong interim match: short grace for a final, then accept
+             (iOS often never sends the final). */
+          if (!graceTimer) {
+            graceTimer = setTimeout(function () {
+              graceTimer = null;
+              if (!alive()) return;
+              finish();
+              if (ctl) { try { ctl.abort(); } catch (e) {} }
+              if (listenCtl === ctl) listenCtl = null;
+              judge(interimAlts);
+            }, 900);
+          }
+        } else if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+      },
+      onResult: function (res) {
+        if (!alive()) return;
+        finish();
+        var alts = (res && res.alternatives) ||
+          (res && res.transcript ? [res.transcript] : interimAlts);
+        judge(alts);
+      },
+      onNoMatch: function () {
+        if (!alive()) return;
+        finish();
+        noSpeech();
+      },
+      onError: function (err) {
+        if (!alive()) return;
+        finish();
+        var code = (err && err.code) || String(err || "unknown");
+        if (code === "permission-denied" || code === "not-allowed") {
+          noteFailure(true, "🎤 Το μικρόφωνο είναι κλειστό. Ζήτα από έναν μεγάλο να το ανοίξει — ή πάτα ✔ από κάτω!");
+        } else if (code === "service-not-allowed") {
+          noteFailure(true, "🎤 Η αναγνώριση φωνής δεν δουλεύει εδώ. Ηχογράφησε τη φωνή σου! 🎧");
+        } else if (code === "language-not-supported") {
+          noteFailure(true, "🎤 Τα εβραϊκά δεν υποστηρίζονται εδώ. Ηχογράφησε τη φωνή σου! 🎧");
+        } else if (code === "no-microphone" || code === "audio-capture") {
+          noteFailure(true, "🎤 Δεν βρέθηκε μικρόφωνο. Πάτα ✔ αν το διάβασες σωστά!");
+        } else if (code === "no-speech") {
+          noSpeech();
+        } else if (code === "network") {
+          noteFailure(false, "📶 Η σύνδεση κόπηκε. Δοκίμασε ξανά!");
+        } else if (code === "aborted") {
+          noteFailure(false, "🎤 Η ακρόαση σταμάτησε. Δοκίμασε ξανά!");
+        } else {
+          noteFailure(false, "🎤 Κάτι πήγε στραβά. Δοκίμασε ξανά!");
+        }
+      },
+      onEnd: function () {
+        /* End with no result/error = heard nothing, not silence. But an
+           interim transcript counts: judge it instead. */
+        if (!alive()) return;
+        finish();
+        if (interimHeard) judge(interimAlts);
+        else noSpeech();
+      }
+    });
+    listenCtl = ctl;
+    if (!ctl) {
+      /* Constructor/start threw (onError may already have run). */
+      if (!settled) finish();
+      enterRecordMode(settled ? "" :
+        "🎤 Η αναγνώριση φωνής δεν δουλεύει εδώ. Ηχογράφησε τη φωνή σου! 🎧");
+    }
+  }
+
+  /* ---------- record-and-compare fallback ---------- */
+  function stopTracks() {
+    if (myStream) {
+      try { myStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {}
+      myStream = null; recStream = null;
+    }
+  }
+  function clearRecTimers() {
+    if (recTimer) { clearTimeout(recTimer); recTimer = null; }
+    if (countTimer) { clearTimeout(countTimer); countTimer = null; }
+  }
+  function recProblem(msg) {
+    recording = false; gettingMic = false; clearRecTimers(); stopTracks();
+    mic.classList.remove("listening"); mic.classList.remove("recording");
+    mic.textContent = "🎤";
+    setHeard(msg, "", true);
+    recordLabel();
+    showFallback();
+  }
+  function stopRec() {
+    clearRecTimers();
+    if (myRecorder && myRecorder.state === "recording") {
+      try { myRecorder.stop(); return; } catch (e) { /* fall through */ }
+    }
+    recording = false;
+    mic.classList.remove("listening"); mic.classList.remove("recording");
+    mic.textContent = "🎤";
+    stopTracks();
+  }
+  function startRecording() {
+    if (recording) { stopRec(); return; }
+    if (gettingMic) return; /* double-tap while asking for the mic */
+    if (typeof MediaRecorder === "undefined") {
+      recProblem("🎤 Η ηχογράφηση δεν δουλεύει εδώ. Πάτα ✔ αν το διάβασες σωστά!");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      recProblem("🎤 Δεν βρέθηκε μικρόφωνο. Πάτα ✔ αν το διάβασες σωστά!");
+      return;
+    }
+    gettingMic = true;
+    mic.classList.add("listening");
+    micLabel.textContent = "Ζητάω το μικρόφωνο… 🎤";
+    var gum;
+    try { gum = navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { gum = null; }
+    if (!gum || !gum.then) {
+      recProblem("🎤 Το μικρόφωνο είναι κλειστό. Ζήτα από έναν μεγάλο να το ανοίξει — ή πάτα ✔ από κάτω!");
+      return;
+    }
+    gum.then(function (stream) {
+      gettingMic = false;
+      if (dead || done || gen !== gameGen) {
+        try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {}
+        mic.classList.remove("listening");
+        return;
+      }
+      myStream = stream; recStream = stream; chunks = [];
+      chosenMime = "";
+      var candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+      if (typeof MediaRecorder.isTypeSupported === "function") {
+        for (var i = 0; i < candidates.length; i++) {
+          try {
+            if (MediaRecorder.isTypeSupported(candidates[i])) { chosenMime = candidates[i]; break; }
+          } catch (e) { /* keep looking */ }
+        }
+      }
+      try {
+        myRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime })
+                                 : new MediaRecorder(stream);
+      } catch (e2) {
+        myRecorder = null;
+        recProblem("🎤 Η ηχογράφηση δεν δουλεύει εδώ. Πάτα ✔ αν το διάβασες σωστά!");
+        return;
+      }
+      recorder = myRecorder;
+      myRecorder.ondataavailable = function (e) {
+        if (e && e.data && e.data.size) chunks.push(e.data);
+      };
+      myRecorder.onerror = function () {
+        if (dead || gen !== gameGen) return;
+        recProblem("🎤 Κάτι πήγε στραβά με την ηχογράφηση. Δοκίμασε ξανά!");
+      };
+      myRecorder.onstop = function () {
+        recording = false; clearRecTimers(); stopTracks();
+        mic.classList.remove("listening"); mic.classList.remove("recording");
+        mic.textContent = "🎤";
+        if (dead || done || gen !== gameGen) return;
+        var size = 0;
+        chunks.forEach(function (c) { size += c.size || 0; });
+        if (!chunks.length || !size) {
+          recProblem("👂 Δεν ηχογραφήθηκε τίποτα. Δοκίμασε ξανά, πιο δυνατά!");
+          return;
+        }
+        if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }
+        var type = (myRecorder && myRecorder.mimeType) || chosenMime || "audio/mp4";
+        try { blobUrl = URL.createObjectURL(new Blob(chunks, { type: type })); }
+        catch (e5) {
+          recProblem("🎤 Κάτι πήγε στραβά με την ηχογράφηση. Δοκίμασε ξανά!");
+          return;
+        }
+        recUrl = blobUrl;
+        heard.innerHTML = ""; heard.className = "heard-box";
+        var row = el("div", "compare-row");
+        var play = el("button", "action-btn secondary", "▶️ Η φωνή μου");
+        play.type = "button";
+        play.addEventListener("click", function () {
+          if (playAudio) { try { playAudio.pause(); } catch (e) {} }
+          playAudio = new Audio(blobUrl);
+          var p = playAudio.play();
+          if (p && p.catch) p.catch(function () { toast("🔊 Πάτα ξανά για να ακούσεις!", 2200); });
+        });
+        row.appendChild(play);
+        row.appendChild(hearButton(ex, "🔊 Το σωστό"));
+        heard.appendChild(row);
+        micLabel.textContent = "Άκου και σύγκρινε! 🎧 Πάτα ✔ αν το διάβασες σωστά";
+        showFallback();
+      };
+      try { myRecorder.start(250); }
+      catch (e3) {
+        try { myRecorder.start(); }
+        catch (e4) {
+          recProblem("🎤 Η ηχογράφηση δεν δουλεύει εδώ. Πάτα ✔ αν το διάβασες σωστά!");
+          return;
+        }
+      }
+      recording = true;
+      mic.classList.add("listening"); mic.classList.add("recording");
+      mic.textContent = "⏹️";
+      var left = 8;
+      micLabel.textContent = "Ηχογραφώ… διάβασε! ⏹️ Πάτα για τέλος (" + left + ")";
+      (function tick() {
+        countTimer = setTimeout(function () {
+          if (!recording || dead) return;
+          left--;
+          if (left > 0) {
+            micLabel.textContent = "Ηχογραφώ… διάβασε! ⏹️ Πάτα για τέλος (" + left + ")";
+            tick();
+          }
+        }, 1000);
+      })();
+      recTimer = setTimeout(function () { if (recording) stopRec(); }, 8000);
+    }).catch(function (err) {
+      gettingMic = false;
+      if (dead || gen !== gameGen) return;
+      var name = (err && err.name) || "";
+      if (name === "NotFoundError" || name === "OverconstrainedError") {
+        recProblem("🎤 Δεν βρέθηκε μικρόφωνο. Πάτα ✔ αν το διάβασες σωστά!");
+      } else {
+        recProblem("🎤 Το μικρόφωνο είναι κλειστό. Ζήτα από έναν μεγάλο να το ανοίξει — ή πάτα ✔ από κάτω!");
+      }
+    });
+  }
+
+  mic.addEventListener("click", function () {
+    if (dead || done || (game && game.answered)) return;
+    sfx("micStart");
+    if (recording) { stopRec(); return; }
+    if (speechRecordMode || !supported) startRecording();
+    else startRecognition();
   });
+
+  /* Leaving the exercise: stop everything, free the recording.
+     Recordings are local-only blobs, never stored or sent. */
+  speakTeardown = function () {
+    dead = true;
+    stopAttempt();
+    clearRecTimers();
+    if (myRecorder && myRecorder.state === "recording") {
+      try { myRecorder.stop(); } catch (e) {}
+    }
+    recording = false; gettingMic = false;
+    stopTracks();
+    if (playAudio) { try { playAudio.pause(); } catch (e) {} playAudio = null; }
+    if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) {} blobUrl = null; recUrl = null; }
+    recorder = null;
+  };
 }
 
 /* ---------------- init ---------------- */
