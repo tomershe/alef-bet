@@ -6,7 +6,7 @@
    localStorage "alef-bet-<girl>" {nodes, streak, unlockAll, boost, v2}. */
 (function () {
 "use strict";
-var VERSION = "alef-bet-v2-speechfix-2026-12-24";
+var VERSION = "alef-bet-v2-voicefix-2026-12-24";
 var C = window.AB_CONTENT || { letters: [], vowels: [], words: [], sentences: [], phrases: {} };
 var SP = window.AB_SPEECH || null;
 
@@ -322,7 +322,7 @@ function loadPack(name) {
   if (!name || packLoaded[name] || packLoading[name]) return;
   packLoading[name] = true;
   var sc = document.createElement("script");
-  sc.src = "audio-pack-" + name + ".js?v=2";
+  sc.src = "audio-pack-" + name + ".js?v=3";
   sc.onload = function () { packLoaded[name] = true; };
   sc.onerror = function () { packLoading[name] = false; };
   document.head.appendChild(sc);
