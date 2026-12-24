@@ -753,3 +753,6 @@ body[data-profile="liv"] #celebrate-mascot{background-image:var(--mascot-liv)}
 }
 
 .he{direction:rtl;unicode-bidi:isolate}
+
+/* hotfix1: decorative layers must never intercept taps */
+#hero::before,#hero::after,.world-banner::before,.world-banner::after,#mascot-bubble{pointer-events:none}

@@ -6,7 +6,7 @@
    localStorage "alef-bet-<girl>" {nodes, streak, unlockAll, boost, v2}. */
 (function () {
 "use strict";
-var VERSION = "alef-bet-v2-2026-12-24";
+var VERSION = "alef-bet-v2-hotfix1-2026-12-24";
 var C = window.AB_CONTENT || { letters: [], vowels: [], words: [], sentences: [], phrases: {} };
 var SP = window.AB_SPEECH || null;
 
@@ -173,27 +173,66 @@ function emptyV2() {
     daily: { date: "", correct: 0, chestOpened: false }, lessonsDone: 0, cooldownUntil: 0, sound: true,
     lastStickerDate: "", worldStickers: [], daysPlayed: 0, lastPlayedDate: "", rocketPassed: [] };
 }
+function numOr(x, dflt) { var n = Number(x); return isFinite(n) ? n : (dflt || 0); }
+function arrOr(x) { return Array.isArray(x) ? x : []; }
+function objOr(x) { return (x && typeof x === "object" && !Array.isArray(x)) ? x : {}; }
 function loadProgress(id) {
   var p = { nodes: {}, streak: { count: 0, lastDate: "" }, unlockAll: false };
+  var raw = null;
   try {
-    var raw = localStorage.getItem("alef-bet-" + id);
-    if (raw) { var d = JSON.parse(raw); if (d && typeof d === "object") p = d; }
-  } catch (e) {}
-  p.nodes = p.nodes || {};
-  p.streak = p.streak || { count: 0, lastDate: "" };
+    raw = localStorage.getItem("alef-bet-" + id);
+    if (raw) {
+      var d = JSON.parse(raw);
+      if (d && typeof d === "object" && !Array.isArray(d)) p = d;
+      else throw new Error("bad save shape");
+    }
+  } catch (e) {
+    /* Never wipe an unreadable save: keep the raw bytes under a backup key. */
+    if (raw) { try { localStorage.setItem("alef-bet-" + id + "-raw-backup", raw); } catch (e2) {} }
+    p = { nodes: {}, streak: { count: 0, lastDate: "" }, unlockAll: false };
+  }
+  /* Normalize every field: old/corrupt shapes must never break rendering. */
+  var nodes = {};
+  Object.keys(objOr(p.nodes)).forEach(function (k) {
+    var n = Math.round(numOr(p.nodes[k], 0));
+    if (n > 0) nodes[k] = Math.min(3, n);
+  });
+  p.nodes = nodes;
+  var st = objOr(p.streak);
+  p.streak = { count: Math.max(0, Math.round(numOr(st.count, 0))),
+    lastDate: typeof st.lastDate === "string" ? st.lastDate : "" };
   p.unlockAll = !!p.unlockAll;
   /* migrate boost v1 -> v2 (keep boost object untouched for compatibility) */
   var v = emptyV2();
-  if (p.v2) { Object.keys(v).forEach(function (k) { if (p.v2[k] !== undefined) v[k] = p.v2[k]; }); }
+  var src = p.v2 ? objOr(p.v2) : null;
+  if (src) { Object.keys(v).forEach(function (k) { if (src[k] !== undefined) v[k] = src[k]; }); }
   else if (p.boost) {
-    var b = p.boost;
-    v.bonusStars = b.bonusStars || 0; v.badges = b.badges || []; v.stickers = b.stickers || [];
-    v.bestCombo = b.bestCombo || 0; v.totalCorrect = b.totalCorrect || 0;
-    v.perfects = b.perfects || 0; v.lessonsDone = b.lessonsDone || 0;
+    var b = objOr(p.boost);
+    v.bonusStars = b.bonusStars; v.badges = b.badges; v.stickers = b.stickers;
+    v.bestCombo = b.bestCombo; v.totalCorrect = b.totalCorrect;
+    v.perfects = b.perfects; v.lessonsDone = b.lessonsDone;
     if (b.daily) v.daily = b.daily;
     if (b.mastery) v.mastery = b.mastery;
   }
-  if (!v.daily || v.daily.date !== todayKey()) v.daily = { date: todayKey(), correct: 0, chestOpened: false };
+  v.mastery = objOr(v.mastery);
+  /* boost v1 mastery entries are {ok,bad}; v2 uses {c,w,last} */
+  Object.keys(v.mastery).forEach(function (k) {
+    var m = objOr(v.mastery[k]);
+    v.mastery[k] = { c: Math.max(0, numOr(m.c !== undefined ? m.c : m.ok, 0)),
+      w: Math.max(0, numOr(m.w !== undefined ? m.w : m.bad, 0)),
+      last: typeof m.last === "string" ? m.last : "" };
+  });
+  v.badges = arrOr(v.badges); v.stickers = arrOr(v.stickers);
+  v.worldStickers = arrOr(v.worldStickers); v.rocketPassed = arrOr(v.rocketPassed);
+  ["bonusStars","bestCombo","totalCorrect","perfects","typed","spoken","rockets",
+   "missions","lessonsDone","cooldownUntil","daysPlayed"].forEach(function (k) {
+    v[k] = Math.max(0, numOr(v[k], 0));
+  });
+  v.sound = v.sound !== false;
+  var dy = objOr(v.daily);
+  v.daily = (dy.date === todayKey())
+    ? { date: dy.date, correct: Math.max(0, numOr(dy.correct, 0)), chestOpened: !!dy.chestOpened }
+    : { date: todayKey(), correct: 0, chestOpened: false };
   p.v2 = v;
   return p;
 }
@@ -311,10 +350,10 @@ function speak(id, text, slow) {
   speakTTS(text, slow);
 }
 /* preload letter pack in background after first render */
-setTimeout(function () { loadPack("L"); }, 800);
-setTimeout(function () { loadPack("W1"); }, 2500);
-setTimeout(function () { loadPack("W2"); }, 5000);
-setTimeout(function () { loadPack("T"); }, 8000);
+/* Hotfix: do not preload ~4MB of base64 audio packs on load (main-thread /
+   memory pressure on iPhone before first tap). Letter pack only, delayed;
+   word/sentence packs load on demand from speak(). */
+setTimeout(function () { loadPack("L"); }, 4000);
 function sfx(name, opts) {
   if (!soundOn) return;
   var map = { pop: "pop", good: "correct", great: "combo", try: "wrong",
@@ -735,13 +774,15 @@ function buildRocketSession(w) {
 var game = null, gameGen = 0;
 function startNode(node) {
   gameGen++;
-  var session = buildSession(node);
+  var session;
+  try { session = buildSession(node); } catch (e) { session = []; }
+  if (!session || !session.length) { toast("😅 נסי שוב בעוד רגע!"); return; }
   game = { node: node, world: worldByN(node.world), exercises: session,
     planned: session.length, mistakes: 0, replay: !!progress.nodes[node.id],
     i: 0, correct: 0, firstTry: 0, combo: 0, bestCombo: 0, stars: 0, missed: [],
     retry: false, rocket: false, answered: false, timer: 0 };
   openGame(node.emoji + " " + node.label);
-  renderExercise();
+  try { renderExercise(); } catch (e) { closeGame(); toast("😅 נסי שוב בעוד רגע!"); }
 }
 function startRocket(w) {
   gameGen++;
@@ -754,7 +795,7 @@ function startRocket(w) {
   sfx("rocketLaunch");
   openGame("🚀 Πύραυλος — " + w.name);
   toast("🚀 10 ερωτήσεις! 8 σωστές = περνάς τον κόσμο!", 3200);
-  renderExercise();
+  try { renderExercise(); } catch (e) { closeGame(); toast("😅 נסי שוב בעוד רגע!"); }
 }
 function openGame(title) {
   $("shell").hidden = true; $("chooser").hidden = true; $("game").hidden = false;
@@ -770,7 +811,7 @@ function closeGame() {
   var cur = currentNode();
   if (cur) {
     var btn = document.querySelector(".node.current");
-    if (btn) btn.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (btn && btn.scrollIntoView) { try { btn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }
   }
 }
 function updateGameBar() {
@@ -1084,6 +1125,7 @@ function renderType(ex, body) {
     var res = SP ? SP.matchTyped(typed, t.plain)
       : { ok: normHe(typed) === normHe(t.plain), close: false };
     if (res.ok) {
+      if (game && game.answered) return;
       progress.v2.typed++;
       answer(ex, true, mistakes === 0 && hints <= 1, check,
         "<span class='he'>" + t.he + "</span> = " + (t.el || ""));
@@ -1222,6 +1264,7 @@ function renderSpeak(ex, body) {
 
   function succeed(heardText) {
     if (gen !== gameGen) return;
+    if (game && game.answered) return;
     progress.v2.spoken++;
     answer(ex, true, mistakes === 0, mic,
       heardText ? "Άκουσα: <span class='he'>" + heardText + "</span> ✔" : "");
@@ -1328,6 +1371,7 @@ function renderSpeak(ex, body) {
 
 /* ---------------- init ---------------- */
 function chooseProfile(id) {
+  if (!PROFILES[id]) return;
   profileId = id;
   document.body.dataset.profile = id;
   try { localStorage.setItem("alef-bet-who", id); } catch (e) {}
@@ -1343,7 +1387,7 @@ function chooseProfile(id) {
   if (cur && cur.world > 1) {
     setTimeout(function () {
       var btn = document.querySelector(".node.current");
-      if (btn) btn.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (btn && btn.scrollIntoView) { try { btn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }
     }, 350);
   }
 }
@@ -1356,7 +1400,11 @@ function renderChooserStars() {
     $("pick-stars-" + id).textContent = worlds ? "🌈 " + worlds + (worlds === 1 ? " κόσμος" : " κόσμοι") : "";
   });
 }
-document.querySelectorAll("[data-profile]").forEach(function (btn) {
+/* HOTFIX: bind ONLY the chooser buttons. <body> also carries data-profile
+   (for per-girl theming); binding "[data-profile]" caught body too, so every
+   tap bubbled to body and re-ran chooseProfile, unhiding the shell over the
+   just-opened game. Play/nodes looked dead. */
+document.querySelectorAll(".pick[data-profile]").forEach(function (btn) {
   btn.addEventListener("click", function () { sfx("pop"); chooseProfile(btn.dataset.profile); });
 });
 $("who").addEventListener("click", function () {
