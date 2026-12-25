@@ -24,11 +24,17 @@
  *                 returned as `heard`, so the UI can show what matched.
  *   score is 0..1. Forgiving for kids:
  *     - exact after normalization            -> ok, score 1
- *     - single word: weighted similarity >= 0.8 -> ok, where known
+ *     - single word: weighted similarity >= 0.8 -> ok (>= 0.70 for
+ *       targets of <= 3 letters, where one mangled letter sinks the
+ *       score: אם heard for מי is 0.75), where known
  *       Hebrew ASR confusions cost little (א/ה/ע, ט/ת, כ/ק, ח/כ,
  *       ס/ש, ב/ו, פ/ב, צ/ס, weak-letter אהוי insertions/drops) and
  *       arbitrary letter changes cost full price. A word the child
- *       said inside a short phrase also counts.
+ *       said inside a short phrase also counts (שר בממשלה for שר),
+ *       as does the word carrying clitic prefixes (ה/ו/ב/ל/מ/ש, up
+ *       to two: בשר, לכלב, והכלב). The vocab guard below runs
+ *       first, so the short-word leniency never accepts a different
+ *       vocabulary word.
  *     - guard: if what was heard is exactly a DIFFERENT vocabulary
  *       word (חלב for כלב, ילדה for ילד), it is rejected even when
  *       phonetically close — the child read another real word. The
@@ -186,7 +192,18 @@
   /* ---------------- spoken matching ---------------- */
 
   var WORD_THRESHOLD = 0.8;
+  /* Targets of <= 3 letters get a lower bar: one letter mangled by
+     iOS dictation (אם for מי, weighted 0.75) must still count. The
+     vocab guard in wordScore runs before this threshold is applied,
+     so a different vocabulary word still scores 0 and rejects; the
+     408x407 confusion matrix stays at 0 collisions (audit.js). */
+  var SHORT_WORD_THRESHOLD = 0.7;
   var SENTENCE_THRESHOLD = 0.75;
+
+  function wordThreshold(targetWord) {
+    return Array.from(targetWord).length <= 3
+      ? SHORT_WORD_THRESHOLD : WORD_THRESHOLD;
+  }
 
   /* Accepted ASR variants for specific short targets (normalized forms:
      nikud stripped, finals folded, so אם -> אמ). אבא/אמא are the words
@@ -363,18 +380,41 @@
     return false;
   }
 
+  /* Clitic prefixes iOS dictation glues onto a lone word when it
+     rewrites the child's answer as a phrase fragment: article ה,
+     and ו/ב/ל/מ/ש (והכלב, בשר, לכלב, מכלב, שכלב). Up to two may
+     stack (וה = and-the). כ is deliberately excluded: stripping it
+     would turn כלב into לב. */
+  var CLITICS = 'הובלמש';
+
   // Score one heard word against one target word (both normalized).
   function wordScore(heardWord, targetWord) {
     if (!heardWord || !targetWord) return 0;
     if (heardWord === targetWord) return 1;
     if (isAcceptedVariant(heardWord, targetWord)) return 1;
     if (isOtherVocabWord(heardWord, targetWord)) return 0;
-    if (shortWordMatches(heardWord, targetWord)) return 0.85;
-    return weightedSimilarity(heardWord, targetWord);
+    var best = shortWordMatches(heardWord, targetWord)
+      ? 0.85 : weightedSimilarity(heardWord, targetWord);
+    /* Clitic-stripped form: בשר/והכלב is the target wearing a
+       prefix, not a different word. But בחלב strips to חלב, a
+       different vocabulary word — that rejects outright, however
+       the unstripped form scored. */
+    var rest = heardWord;
+    for (var n = 0; n < 2; n++) {
+      if (rest.length <= 2 || CLITICS.indexOf(rest[0]) === -1) break;
+      rest = rest.slice(1);
+      if (rest === targetWord) return 1;
+      if (isAcceptedVariant(rest, targetWord)) return 1;
+      if (isOtherVocabWord(rest, targetWord)) return 0;
+      var s = shortWordMatches(rest, targetWord)
+        ? 0.85 : weightedSimilarity(rest, targetWord);
+      if (s > best) best = s;
+    }
+    return best;
   }
 
   function wordMatches(heardWord, targetWord) {
-    return wordScore(heardWord, targetWord) >= WORD_THRESHOLD;
+    return wordScore(heardWord, targetWord) >= wordThreshold(targetWord);
   }
 
   /* Small function words weigh half in sentences: ASR dropping
@@ -464,7 +504,8 @@
       }
     }
     var isSentence = targetNorm.indexOf(' ') !== -1;
-    var threshold = isSentence ? SENTENCE_THRESHOLD : WORD_THRESHOLD;
+    var threshold = isSentence
+      ? SENTENCE_THRESHOLD : wordThreshold(targetNorm);
     var bestScore = 0;
     var bestHeard = candidates[0] || '';
     for (var k = 0; k < candidates.length; k++) {

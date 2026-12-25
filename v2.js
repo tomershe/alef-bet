@@ -310,7 +310,11 @@ function speakTTS(text, slow) {
   if (!soundOn || typeof speechSynthesis === "undefined") return false;
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(stripNikud(text));
+    /* Keep the nikud: unpointed שר is read "sar" (minister) by device
+       TTS, שָׁר is "shar"; a bare מ for מִ is a letter name, not "mi".
+       Stripping the points was making the fallback voice misread
+       most isolated words/syllables. */
+    var u = new SpeechSynthesisUtterance(text);
     u.lang = "he-IL"; if (heVoice) u.voice = heVoice;
     u.rate = slow ? 0.72 : 0.85; u.pitch = 1.08;
     speechSynthesis.speak(u);
@@ -332,7 +336,7 @@ function loadPack(name) {
   if (!name || packLoaded[name] || packLoading[name]) return;
   packLoading[name] = true;
   var sc = document.createElement("script");
-  sc.src = "audio-pack-" + name + ".js?v=4";
+  sc.src = "audio-pack-" + name + ".js?v=5";
   sc.onload = function () { packLoaded[name] = true; };
   sc.onerror = function () { packLoading[name] = false; };
   document.head.appendChild(sc);
@@ -359,10 +363,20 @@ function speak(id, text, slow) {
   loadPack(packFor(id));
   speakTTS(text, slow);
 }
-/* preload letter pack in background after first render */
-/* Hotfix: do not preload ~4MB of base64 audio packs on load (main-thread /
-   memory pressure on iPhone before first tap). Letter pack only, delayed;
-   word/sentence packs load on demand from speak(). */
+/* Preload packs staggered after the profile pick (first tap), not on
+   page load: parsing ~4MB of base64 before first tap froze iPhones.
+   But every pack must arrive before its first hear-tap, or that tap
+   falls back to device TTS, which misreads isolated pointed words.
+   Letter pack also loads on a timer for the chooser-idle case. */
+var packsPreloaded = false;
+function preloadPacks() {
+  if (packsPreloaded) return;
+  packsPreloaded = true;
+  loadPack("L");
+  setTimeout(function () { loadPack("W1"); }, 800);
+  setTimeout(function () { loadPack("W2"); }, 1600);
+  setTimeout(function () { loadPack("T"); }, 2400);
+}
 setTimeout(function () { loadPack("L"); }, 4000);
 function sfx(name, opts) {
   if (!soundOn) return;
@@ -1387,7 +1401,31 @@ function renderSpeak(ex, body) {
     if (listening) return; /* double-tap while listening: ignore, no double count */
     listening = true;
     var my = ++attempt, settled = false, ctl = null;
-    var interimHeard = "", interimAlts = [];
+    /* Union of every alternative heard this attempt, interim and
+       final. iOS dictation rewrites a correct interim into a
+       contextual phrase (שר -> שר בממשלה, מי -> אם), so judging only
+       the latest transcript loses the right answer the recognizer
+       already had. Judge the union instead; once any interim has
+       matched, a later non-matching expansion cannot take it back. */
+    var seenAlts = [], seenSet = {}, everMatched = false;
+    function remember(res) {
+      var alts = (res && res.alternatives) ||
+        (res && res.transcript ? [res.transcript] : []);
+      for (var i = 0; i < alts.length; i++) {
+        var a = alts[i];
+        if (!a || typeof a !== "string" || seenSet[a]) continue;
+        /* Cap the union, but never drop a transcript that matches:
+           it may be the one correct reading among many rewrites. */
+        if (seenAlts.length >= 30 &&
+            !SP.matchSpoken(a, t.plain).ok) continue;
+        seenSet[a] = true;
+        seenAlts.push(a);
+      }
+    }
+    function unionMatches() {
+      return seenAlts.length > 0 &&
+        SP.matchSpoken(seenAlts[0], t.plain, seenAlts).ok;
+    }
     function alive() { return !dead && !done && gen === gameGen && my === attempt && !settled; }
     function finish() {
       settled = true; listening = false; clearListenTimers();
@@ -1404,10 +1442,8 @@ function renderSpeak(ex, body) {
       if (ctl) { try { ctl.abort(); } catch (e) {} }
       if (listenCtl === ctl) listenCtl = null;
       /* A correct interim heard just before the deadline still counts:
-         judge it instead of discarding it into the timeout path. */
-      if (interimHeard && SP.matchSpoken(interimAlts[0] || "", t.plain, interimAlts).ok) {
-        judge(interimAlts); return;
-      }
+         judge the union instead of discarding it into the timeout. */
+      if (everMatched || unionMatches()) { judge(seenAlts); return; }
       noteFailure(true, "⏰ Δεν άκουσα απάντηση. Κανένα πρόβλημα — ηχογράφησε τη φωνή σου! 🎧");
       toast("⏰ Δεν άκουσα απάντηση — ηχογράφησε τη φωνή σου! 🎧", 3200);
     }, 7000);
@@ -1425,14 +1461,17 @@ function renderSpeak(ex, body) {
       onSpeechStart: heardSomething,
       onInterim: function (res) {
         if (!alive() || !res) return;
-        interimAlts = res.alternatives || (res.transcript ? [res.transcript] : []);
-        var r = SP.matchSpoken(interimAlts[0] || "", t.plain, interimAlts);
-        interimHeard = r.heard || res.transcript || "";
-        if (interimHeard) setHeard("Άκουσα: ", interimHeard, false);
+        remember(res);
+        var r = SP.matchSpoken(seenAlts[0] || "", t.plain, seenAlts);
+        var shown = res.transcript || r.heard || "";
+        if (shown) setHeard("Άκουσα: ", shown, false);
         micLabel.textContent = "Σε ακούω! 🎤";
         if (r.ok) {
+          everMatched = true;
           /* Strong interim match: short grace for a final, then accept
-             (iOS often never sends the final). */
+             (iOS often never sends the final). The grace is NOT
+             cancelled by a later non-matching interim: iOS expanding
+             שר into a phrase must not undo the match it already gave. */
           if (!graceTimer) {
             graceTimer = setTimeout(function () {
               graceTimer = null;
@@ -1440,26 +1479,29 @@ function renderSpeak(ex, body) {
               finish();
               if (ctl) { try { ctl.abort(); } catch (e) {} }
               if (listenCtl === ctl) listenCtl = null;
-              judge(interimAlts);
+              judge(seenAlts);
             }, 900);
           }
-        } else if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+        }
       },
       onResult: function (res) {
         if (!alive()) return;
+        remember(res);
         finish();
-        var alts = (res && res.alternatives) ||
-          (res && res.transcript ? [res.transcript] : interimAlts);
-        judge(alts);
+        judge(seenAlts);
       },
       onNoMatch: function () {
         if (!alive()) return;
         finish();
-        noSpeech();
+        if (everMatched) judge(seenAlts);
+        else noSpeech();
       },
       onError: function (err) {
         if (!alive()) return;
         finish();
+        /* An interim already matched: the answer counts even if the
+           recognizer then errors out. */
+        if (everMatched) { judge(seenAlts); return; }
         var code = (err && err.code) || String(err || "unknown");
         if (code === "permission-denied" || code === "not-allowed") {
           noteFailure(true, "🎤 Το μικρόφωνο είναι κλειστό. Ζήτα από έναν μεγάλο να το ανοίξει — ή πάτα ✔ από κάτω!");
@@ -1484,7 +1526,7 @@ function renderSpeak(ex, body) {
            interim transcript counts: judge it instead. */
         if (!alive()) return;
         finish();
-        if (interimHeard) judge(interimAlts);
+        if (seenAlts.length) judge(seenAlts);
         else noSpeech();
       }
     });
@@ -1683,6 +1725,7 @@ function chooseProfile(id) {
   document.body.dataset.profile = id;
   try { localStorage.setItem("alef-bet-who", id); } catch (e) {}
   progress = loadProgress(id);
+  preloadPacks();
   soundOn = progress.v2.sound !== false;
   syncMute();
   sfx("mascot");
