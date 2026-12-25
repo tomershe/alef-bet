@@ -24,15 +24,20 @@
  *                 returned as `heard`, so the UI can show what matched.
  *   score is 0..1. Forgiving for kids:
  *     - exact after normalization            -> ok, score 1
- *     - single word: Levenshtein similarity >= 0.8 -> ok
- *       (a word the child said inside a short phrase also counts)
- *     - sentence: >= 0.75 of the target words matched in order -> ok
- *       (a word "matches" if identical or similarity >= 0.8; extra
- *       words the child added do not lower the score. Character
- *       similarity ignoring spaces is used as a floor, so ASR joining
- *       or splitting words does not sink an otherwise right answer.)
- *   Common ASR confusions are handled only through this similarity —
- *   no wrong answer is hard-coded as correct.
+ *     - single word: weighted similarity >= 0.8 -> ok, where known
+ *       Hebrew ASR confusions cost little (א/ה/ע, ט/ת, כ/ק, ח/כ,
+ *       ס/ש, ב/ו, פ/ב, צ/ס, weak-letter אהוי insertions/drops) and
+ *       arbitrary letter changes cost full price. A word the child
+ *       said inside a short phrase also counts.
+ *     - guard: if what was heard is exactly a DIFFERENT vocabulary
+ *       word (חלב for כלב, ילדה for ילד), it is rejected even when
+ *       phonetically close — the child read another real word. The
+ *       one reported exception (הם heard for אמא) stays accepted.
+ *     - sentence: >= 0.75 weighted target words matched in order
+ *       (small function words weigh half, so ASR dropping את/על/יש
+ *       does not sink a 3-word sentence; extra words do not lower
+ *       the score; weighted character similarity ignoring spaces is
+ *       a floor for ASR joining/splitting words).
  *
  * matchTyped(typed, targetPlain) -> { ok, close }
  *   Forgiving typing check: nikud, final forms, spaces and punctuation
@@ -186,7 +191,9 @@
   /* Accepted ASR variants for specific short targets (normalized forms:
      nikud stripped, finals folded, so אם -> אמ). אבא/אמא are the words
      kids actually say and recognizers mangle most: dropped final alef,
-     heh for alef, doubled final vowel. The old forms אב/אם stay accepted. */
+     heh for alef, doubled final vowel. The old forms אב/אם stay accepted,
+     and הם (heard for אם, reported by Tomer 25 Dec 2026) stays accepted
+     even though it is a real word. */
   var ACCEPTED_VARIANTS = {
     'אבא': ['אבא', 'אבה', 'אבאא', 'אב', 'עבא', 'הבא', 'אפה'],
     'אמא': ['אמא', 'אמה', 'אמאא', 'אמ', 'עמא', 'המא', 'המ', 'הנ', 'האמ']
@@ -197,11 +204,147 @@
     return !!list && list.indexOf(heardWord) !== -1;
   }
 
-  /* Short words (<=3 letters): one edit is a third of the word, so the
-     0.8 similarity threshold rejected every near miss (אבה for אבא =
-     0.67). Accept a single edit when the first letter matches, and
-     prefix/containment (אב for אבא, אבאא for אבא). Clearly wrong
-     words (כלב for אבא) still fail: distance 3, different first letter. */
+  /* Every normalized vocabulary word/phrase in content-data.js (404
+     unique of 408 entries; מורה/מדבר/ישן/משחק appear twice). Guard:
+     hearing exactly a different vocabulary word means the child read
+     that other word — reject it for this target however close it
+     sounds (חלב/כלב, ילד/ילדה, רימון/לימון). Keep in sync with
+     content-data.js; qa-speech-variants/audit.js checks the sync. */
+  var VOCAB_WORDS = [
+    "אבא", "אבוקדו", "אבטיח", "אביב", "אבנ", "אגמ", "אגס", "אדומ",
+    "אדמה", "אוגר", "אוהב", "אוזנ", "אוטובוס", "אוכל", "אופה", "אופנוע",
+    "אופניימ", "אורז", "אות", "אח", "אחד", "אחות", "אי", "איטי",
+    "איל", "איש", "אישה", "אמא", "אמבולנס", "אמבטיה", "אנייה", "אננס",
+    "אפ", "אפור", "אפס", "אפרסק", "אצבע", "ארבעה", "ארוכ", "אריה",
+    "ארנב", "בא", "בבה", "בגד", "בגד ימ", "בוכה", "בונה", "בוקר",
+    "בטנ", "ביצה", "בית", "בית חולימ", "בית ספר", "בנ", "בננה", "בצל",
+    "בקבוק", "ברוז", "בריכה", "ברכ", "ברק", "בשל", "בת", "גב",
+    "גבוה", "גבינה", "גג", "גדול", "גזר", "גיבור", "גינה", "גיר",
+    "גירפה", "גל", "גלידה", "גלשנ", "גמל", "גרביימ", "גשמ", "גשר",
+    "דבדבנ", "דבורה", "דבק", "דבש", "דג", "דוב", "דוד", "דודה",
+    "דלי", "דלת", "הולכ", "היפופוטמ", "המבורגר", "הפסקה", "הר", "ורד",
+    "ורוד", "זאב", "זברה", "זהוב", "זית", "חבר", "חברה", "חדר",
+    "חדש", "חודש", "חול", "חומ", "חופ", "חורפ", "חזיר", "חזק",
+    "חילזונ", "חיפושית", "חלב", "חלונ", "חלצה", "חלש", "חמ", "חמוצ",
+    "חמור", "חמישה", "חנות", "חצאית", "חציל", "חריפ", "חתול", "טוב",
+    "טיגריס", "טלוויזיה", "טלפונ", "יד", "יומ", "יונה", "יושב", "יכול",
+    "ילד", "ילדה", "ימ", "ינשופ", "יער", "יפה", "ירוק", "ירח",
+    "ישנ", "כבאי", "כבד", "כביש", "כבש", "כדור", "כובע", "כוכב",
+    "כוס", "כותב", "כחול", "כיסא", "כיתה", "כלב", "כפית", "כפפות",
+    "כפר", "כריש", "כתומ", "כתפ", "לב", "לבה", "לבנ", "לוויתנ",
+    "לוח", "לוקח", "לחי", "לחמ", "לילה", "לימונ", "למה", "לשונ",
+    "מאה", "מבט", "מברשת", "מבשל", "מגבת", "מגדלור", "מגפימ", "מדבר",
+    "מדוזה", "מדרגות", "מה", "מהיר", "מוח", "מורה", "מזלג", "מחבק",
+    "מחברת", "מחייכ", "מחק", "מחשב", "מטבח", "מטוס", "מטרייה", "מיטה",
+    "מילה", "מימ", "מיצ", "מכולת", "מכונית", "מכוער", "מכחול", "מכנסיימ",
+    "מכתב", "מלא", "מלוח", "מלח", "מלכ", "מלכה", "מלכלכ", "מלפפונ",
+    "מנורה", "מנקה", "מנשק", "מסעדה", "מספר", "מספריימ", "מעיל", "מעלית",
+    "מפרש", "מפתח", "מצח", "מצייר", "מקלחת", "מראה", "מרפסת", "מרק",
+    "משאית", "משחק", "משפחה", "משפט", "משקפי שמש", "משקפיימ", "מתוק", "נהר",
+    "נופל", "נותנ", "נחל", "נחש", "נייר", "נמוכ", "נמל", "נמלה",
+    "נמר", "נסיכ", "נסיכה", "נעליימ", "נקי", "סבא", "סבונ", "סבתא",
+    "סגול", "סוגר", "סוס", "סיר", "סירה", "סכינ", "סכר", "סכריה",
+    "סלונ", "סלט", "סלע", "סנדלימ", "סנטר", "ספה", "ספר", "סרגל",
+    "סרטנ", "סתיו", "עגבניה", "עוגה", "עומד", "עור", "עושה", "עז",
+    "עט", "עייפ", "עינ", "עיפרונ", "עיר", "עכביש", "עכבר", "עלה",
+    "ענבימ", "עננ", "עפ", "עצ", "עצוב", "עצמ", "ערב", "עשב",
+    "עשרה", "פארק", "פה", "פותח", "פיגמה", "פיל", "פיצה", "פלפל",
+    "פנגוינ", "פנדה", "פנימ", "פסטה", "פרה", "פרח", "פרפר", "צב",
+    "צבעימ", "צדפ", "צהוב", "צוואר", "צוחק", "צולל", "ציפור", "ציפורנ",
+    "צלחת", "צמא", "צעיפ", "צפ", "צפרדע", "צריכ", "קואלה", "קופ",
+    "קופצ", "קורא", "קטנ", "קיצ", "קל", "קנגורו", "קצר", "קר",
+    "קשה", "קשת", "ראש", "רגל", "רואה", "רוח", "רופא", "רוצה",
+    "רוקד", "רימונ", "ריק", "רכ", "רכבת", "רע", "רעב", "רעמ",
+    "רצ", "רקטה", "שאלה", "שבוע", "שבעה", "שוחה", "שוטפ", "שוטר",
+    "שומ", "שומע", "שונא", "שועל", "שוק", "שוקולד", "שותה", "שחור",
+    "שחיינ", "שטיח", "שיעור", "שיער", "שירותימ", "שישה", "שלג", "שלושה",
+    "שלחנ", "שמונה", "שמח", "שמיימ", "שמלה", "שמש", "שנ", "שנה",
+    "שניימ", "שעונ", "שעונ יד", "שפה", "שר", "תאנה", "תוכי", "תות",
+    "תינוק", "תיק", "תירס", "תלמיד", "תלמידה", "תמנונ", "תפוז", "תפוח",
+    "תפוח אדמה", "תרנגול", "תשובה", "תשעה"
+  ];
+  var VOCAB = {};
+  VOCAB_WORDS.forEach(function (w) { VOCAB[w] = true; });
+
+  function isOtherVocabWord(heard, target) {
+    if (heard === target || !VOCAB[target]) return false;
+    if (VOCAB[heard]) return !isAcceptedVariant(heard, target);
+    /* Article-prefixed other word (החלב for כלב, הילדה for ילד) is
+       still the other word; הכלב for כלב is the target itself. */
+    if (heard.length > 2 && heard[0] === 'ה' && VOCAB[heard.slice(1)] &&
+        heard.slice(1) !== target &&
+        !isAcceptedVariant(heard, target)) return true;
+    return false;
+  }
+
+  /* Vocabulary phrases with spaces removed (ביתספר), so ASR joining a
+     phrase cannot sneak it past the guard for a single-word target. */
+  var VOCAB_JOINED = {};
+  VOCAB_WORDS.forEach(function (w) {
+    if (w.indexOf(' ') !== -1) VOCAB_JOINED[w.replace(/ /g, '')] = w;
+  });
+
+  /* Hebrew ASR confusion pairs: substitutions that cost little because
+     a recognizer (or a 7-year-old) plausibly swaps them. Pair-based,
+     not transitive: כ is confusable with both ק and ח, but ק/ח is not
+     a free swap. */
+  var CONFUSABLE = {};
+  [['א', 'ה'], ['א', 'ע'], ['ה', 'ע'],           // alef/he/ayin
+   ['ט', 'ת'],                                   // tet/tav
+   ['כ', 'ק'],                                   // kaf/kuf
+   ['ח', 'כ'],                                   // het/kaf (soft)
+   ['ס', 'ש'],                                   // samekh/shin-sin
+   ['ב', 'ו'],                                   // bet (soft vet)/vav
+   ['פ', 'ב'],                                   // pe/bet
+   ['צ', 'ס']].forEach(function (pair) {          // tsadi/samekh
+    CONFUSABLE[pair[0] + pair[1]] = true;
+    CONFUSABLE[pair[1] + pair[0]] = true;
+  });
+  var WEAK = 'אהוי'; // matres lectionis: cheap to insert/drop/swap
+
+  function subCost(a, b) {
+    if (a === b) return 0;
+    if (CONFUSABLE[a + b]) return 0.2;
+    if (WEAK.indexOf(a) !== -1 && WEAK.indexOf(b) !== -1) return 0.35;
+    return 1;
+  }
+  function indelCost(ch) {
+    return WEAK.indexOf(ch) !== -1 ? 0.25 : 0.8;
+  }
+
+  // Weighted edit distance: confusable swaps and weak-letter
+  // insertions/drops are cheap; arbitrary changes cost full price.
+  function weightedDistance(a, b) {
+    var A = Array.from(a), B = Array.from(b);
+    var prev = [], curr = [], i, j;
+    prev[0] = 0;
+    for (j = 1; j <= B.length; j++) prev[j] = prev[j - 1] + indelCost(B[j - 1]);
+    for (i = 1; i <= A.length; i++) {
+      curr[0] = prev[0] + indelCost(A[i - 1]);
+      for (j = 1; j <= B.length; j++) {
+        curr[j] = Math.min(
+          prev[j] + indelCost(A[i - 1]),
+          curr[j - 1] + indelCost(B[j - 1]),
+          prev[j - 1] + subCost(A[i - 1], B[j - 1])
+        );
+      }
+      var tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[B.length];
+  }
+
+  function weightedSimilarity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    var maxLen = Math.max(Array.from(a).length, Array.from(b).length);
+    return Math.max(0, 1 - weightedDistance(a, b) / maxLen);
+  }
+
+  /* Short words (<=3 letters): prefix/containment (אב for אבא, אבאא
+     for אבא) and weak final-letter swaps, which even weighted
+     similarity can miss when combined with truncation. Prefix must
+     cover at least half the target. The vocab guard runs first, so
+     כל for כלב or שן for שנה (other real words) still reject. */
   function shortWordMatches(heardWord, targetWord) {
     var h = Array.from(heardWord), t = Array.from(targetWord);
     if (t.length > 3 || h.length === 0) return false;
@@ -210,36 +353,48 @@
        accept one for the other. */
     if ((targetWord === 'אבא' && heardWord.indexOf('אמ') === 0) ||
         (targetWord === 'אמא' && heardWord.indexOf('אב') === 0)) return false;
-    if (targetWord.indexOf(heardWord) === 0 && h.length >= 2) return true;
+    if (targetWord.indexOf(heardWord) === 0 && h.length >= 2 &&
+        h.length * 2 >= t.length) return true;
     if (heardWord.indexOf(targetWord) === 0 &&
         /^[אהוי]+$/.test(heardWord.slice(targetWord.length))) return true;
-    /* Final-letter swap only when the target ends in a weak letter
-       (א ה ו י) — אבא/אבה yes, כלב/כלו no. */
-    if (h.length === t.length && 'אהוי'.indexOf(t[t.length - 1]) !== -1 &&
-        'אהוי'.indexOf(h[h.length - 1]) !== -1 &&
+    if (h.length === t.length && WEAK.indexOf(t[t.length - 1]) !== -1 &&
+        WEAK.indexOf(h[h.length - 1]) !== -1 &&
         h.slice(0, -1).join('') === t.slice(0, -1).join('')) return true;
     return false;
   }
 
-  function wordMatches(heardWord, targetWord) {
-    return heardWord === targetWord ||
-      isAcceptedVariant(heardWord, targetWord) ||
-      shortWordMatches(heardWord, targetWord) ||
-      similarity(heardWord, targetWord) >= WORD_THRESHOLD;
+  // Score one heard word against one target word (both normalized).
+  function wordScore(heardWord, targetWord) {
+    if (!heardWord || !targetWord) return 0;
+    if (heardWord === targetWord) return 1;
+    if (isAcceptedVariant(heardWord, targetWord)) return 1;
+    if (isOtherVocabWord(heardWord, targetWord)) return 0;
+    if (shortWordMatches(heardWord, targetWord)) return 0.85;
+    return weightedSimilarity(heardWord, targetWord);
   }
 
-  // Longest subsequence of target words matched, in order, by heard words
-  // (LCS-style DP with fuzzy word equality).
-  function matchedWordCount(heardWords, targetWords) {
-    var prev = [];
-    var curr = [];
-    var i, j;
+  function wordMatches(heardWord, targetWord) {
+    return wordScore(heardWord, targetWord) >= WORD_THRESHOLD;
+  }
+
+  /* Small function words weigh half in sentences: ASR dropping
+     את/על/יש/אני must not sink an otherwise right 3-word sentence,
+     while dropping a content word still does. */
+  var SMALL_WORDS = {};
+  ['את', 'על', 'אל', 'עמ', 'של', 'היא', 'הוא', 'אני', 'לא', 'מה',
+   'זה', 'גמ', 'יש', 'אינ', 'לי', 'לו', 'לה', 'בו', 'בה', 'מנ',
+   'כי', 'אמ', 'או', 'כל'].forEach(function (w) { SMALL_WORDS[w] = true; });
+  function wordWeight(w) { return SMALL_WORDS[w] ? 0.5 : 1; }
+
+  // Weighted longest subsequence of target words matched, in order.
+  function matchedWordWeight(heardWords, targetWords) {
+    var prev = [], curr = [], i, j;
     for (j = 0; j <= heardWords.length; j++) prev[j] = 0;
     for (i = 1; i <= targetWords.length; i++) {
       curr[0] = 0;
       for (j = 1; j <= heardWords.length; j++) {
         curr[j] = wordMatches(heardWords[j - 1], targetWords[i - 1])
-          ? prev[j - 1] + 1
+          ? prev[j - 1] + wordWeight(targetWords[i - 1])
           : Math.max(prev[j], curr[j - 1]);
       }
       var tmp = prev; prev = curr; curr = tmp;
@@ -251,24 +406,47 @@
   function scoreCandidate(heardNorm, targetNorm) {
     if (!heardNorm || !targetNorm) return 0;
     if (heardNorm === targetNorm) return 1;
+    /* Heard exactly a different vocabulary entry (incl. phrases like
+       בית ספר for בית): that is another word, not a mishearing. */
+    if (isOtherVocabWord(heardNorm, targetNorm)) return 0;
     var targetWords = targetNorm.split(' ');
     var heardWords = heardNorm.split(' ');
     if (targetWords.length === 1) {
-      var best = similarity(noSpaces(heardNorm), targetNorm);
+      var best = 0;
       for (var i = 0; i < heardWords.length; i++) {
-        if (isAcceptedVariant(heardWords[i], targetNorm)) return 1;
-        if (shortWordMatches(heardWords[i], targetNorm)) {
-          best = Math.max(best, 0.85);
-          continue;
-        }
-        var s = similarity(heardWords[i], targetNorm);
+        var s = wordScore(heardWords[i], targetNorm);
         if (s > best) best = s;
+      }
+      /* ASR may join the target with a neighbour (זהכלב): character
+         floor, but only when the joined form contains the target. */
+      var joined = noSpaces(heardNorm);
+      if (VOCAB_JOINED[joined] && VOCAB_JOINED[joined] !== targetNorm) return 0;
+      if (joined.length > targetNorm.length &&
+          joined.indexOf(targetNorm) !== -1) {
+        best = Math.max(best, 0.85);
       }
       return best;
     }
-    var wordScore = matchedWordCount(heardWords, targetWords) / targetWords.length;
-    var charScore = similarity(noSpaces(heardNorm), noSpaces(targetNorm));
-    return Math.max(wordScore, charScore);
+    var totalWeight = 0;
+    targetWords.forEach(function (w) { totalWeight += wordWeight(w); });
+    var wordScoreRatio = matchedWordWeight(heardWords, targetWords) / totalWeight;
+    /* Character floor only for ASR joining/splitting words, i.e. when
+       the heard length is close to the target length. Without this,
+       cheap weak-letter deletions let a sentence missing a whole
+       content word pass on character similarity alone. */
+    var heardJoined = noSpaces(heardNorm), targetJoined = noSpaces(targetNorm);
+    var lenRatio = Math.min(heardJoined.length, targetJoined.length) /
+      Math.max(heardJoined.length, targetJoined.length);
+    /* The char floor must not bypass the vocab guard: יש לי חלב for
+       יש לי כלב is another real word in the sentence, not a join/split. */
+    var guardHit = heardWords.some(function (hw) {
+      return targetWords.indexOf(hw) === -1 && targetWords.some(function (tw) {
+        return isOtherVocabWord(hw, tw);
+      });
+    });
+    var charScore = !guardHit && lenRatio >= 0.85
+      ? weightedSimilarity(heardJoined, targetJoined) : 0;
+    return Math.max(wordScoreRatio, charScore);
   }
 
   function transcriptOf(x) {
@@ -481,6 +659,8 @@
     isIOS: isIOS,
     isSafari: isSafari,
     levenshtein: levenshtein,
-    similarity: similarity
+    similarity: similarity,
+    weightedSimilarity: weightedSimilarity,
+    VOCAB_WORDS: VOCAB_WORDS
   };
 });

@@ -6,7 +6,7 @@
    localStorage "alef-bet-<girl>" {nodes, streak, unlockAll, boost, v2}. */
 (function () {
 "use strict";
-var VERSION = "alef-bet-v2-abaima-2026-12-25";
+var VERSION = "alef-bet-v2-speechvariants-2026-12-25";
 var C = window.AB_CONTENT || { letters: [], vowels: [], words: [], sentences: [], phrases: {} };
 var SP = window.AB_SPEECH || null;
 
