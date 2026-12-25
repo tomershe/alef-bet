@@ -183,8 +183,48 @@
   var WORD_THRESHOLD = 0.8;
   var SENTENCE_THRESHOLD = 0.75;
 
+  /* Accepted ASR variants for specific short targets (normalized forms:
+     nikud stripped, finals folded, so אם -> אמ). אבא/אמא are the words
+     kids actually say and recognizers mangle most: dropped final alef,
+     heh for alef, doubled final vowel. The old forms אב/אם stay accepted. */
+  var ACCEPTED_VARIANTS = {
+    'אבא': ['אבא', 'אבה', 'אבאא', 'אב', 'עבא', 'הבא', 'אפה'],
+    'אמא': ['אמא', 'אמה', 'אמאא', 'אמ', 'עמא', 'המא', 'המ', 'הנ', 'האמ']
+  };
+
+  function isAcceptedVariant(heardWord, targetWord) {
+    var list = ACCEPTED_VARIANTS[targetWord];
+    return !!list && list.indexOf(heardWord) !== -1;
+  }
+
+  /* Short words (<=3 letters): one edit is a third of the word, so the
+     0.8 similarity threshold rejected every near miss (אבה for אבא =
+     0.67). Accept a single edit when the first letter matches, and
+     prefix/containment (אב for אבא, אבאא for אבא). Clearly wrong
+     words (כלב for אבא) still fail: distance 3, different first letter. */
+  function shortWordMatches(heardWord, targetWord) {
+    var h = Array.from(heardWord), t = Array.from(targetWord);
+    if (t.length > 3 || h.length === 0) return false;
+    if (h[0] !== t[0]) return false;
+    /* אבא/אמא differ by one letter: never let the short-word rule
+       accept one for the other. */
+    if ((targetWord === 'אבא' && heardWord.indexOf('אמ') === 0) ||
+        (targetWord === 'אמא' && heardWord.indexOf('אב') === 0)) return false;
+    if (targetWord.indexOf(heardWord) === 0 && h.length >= 2) return true;
+    if (heardWord.indexOf(targetWord) === 0 &&
+        /^[אהוי]+$/.test(heardWord.slice(targetWord.length))) return true;
+    /* Final-letter swap only when the target ends in a weak letter
+       (א ה ו י) — אבא/אבה yes, כלב/כלו no. */
+    if (h.length === t.length && 'אהוי'.indexOf(t[t.length - 1]) !== -1 &&
+        'אהוי'.indexOf(h[h.length - 1]) !== -1 &&
+        h.slice(0, -1).join('') === t.slice(0, -1).join('')) return true;
+    return false;
+  }
+
   function wordMatches(heardWord, targetWord) {
     return heardWord === targetWord ||
+      isAcceptedVariant(heardWord, targetWord) ||
+      shortWordMatches(heardWord, targetWord) ||
       similarity(heardWord, targetWord) >= WORD_THRESHOLD;
   }
 
@@ -216,6 +256,11 @@
     if (targetWords.length === 1) {
       var best = similarity(noSpaces(heardNorm), targetNorm);
       for (var i = 0; i < heardWords.length; i++) {
+        if (isAcceptedVariant(heardWords[i], targetNorm)) return 1;
+        if (shortWordMatches(heardWords[i], targetNorm)) {
+          best = Math.max(best, 0.85);
+          continue;
+        }
         var s = similarity(heardWords[i], targetNorm);
         if (s > best) best = s;
       }

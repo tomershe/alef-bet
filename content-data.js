@@ -4460,7 +4460,7 @@ const AB_CONTENT = {
    "theme": "places",
    "pic": false
   }
- ,{"id":"av","he":"אָב","plain":"אב","el":"πατέρας","emoji":"🧔","level":1,"theme":"family","pic":true},{"id":"ma","he":"מָה","plain":"מה","el":"τι","emoji":"❓","level":1,"theme":"questions","pic":false},{"id":"lama","he":"לָמָּה","plain":"למה","el":"γιατί","emoji":"🤔","level":1,"theme":"questions","pic":false},{"id":"mabat","he":"מַבָּט","plain":"מבט","el":"βλέμμα","emoji":"🧐","level":1,"theme":"body","pic":true},{"id":"lava","he":"לַבָּה","plain":"לבה","el":"λάβα","emoji":"🌋","level":1,"theme":"nature","pic":true},{"id":"em","he":"אֵם","plain":"אם","el":"μητέρα","emoji":"🤱","level":1,"theme":"family","pic":true}],
+ ,{"id":"ma","he":"מָה","plain":"מה","el":"τι","emoji":"❓","level":1,"theme":"questions","pic":false},{"id":"lama","he":"לָמָּה","plain":"למה","el":"γιατί","emoji":"🤔","level":1,"theme":"questions","pic":false},{"id":"mabat","he":"מַבָּט","plain":"מבט","el":"βλέμμα","emoji":"🧐","level":1,"theme":"body","pic":true},{"id":"lava","he":"לַבָּה","plain":"לבה","el":"λάβα","emoji":"🌋","level":1,"theme":"nature","pic":true}],
  "sentences": [
   {
    "id": "s01",

@@ -6,7 +6,7 @@
    localStorage "alef-bet-<girl>" {nodes, streak, unlockAll, boost, v2}. */
 (function () {
 "use strict";
-var VERSION = "alef-bet-v2-voicefix-2026-12-24";
+var VERSION = "alef-bet-v2-abaima-2026-12-25";
 var C = window.AB_CONTENT || { letters: [], vowels: [], words: [], sentences: [], phrases: {} };
 var SP = window.AB_SPEECH || null;
 
@@ -222,6 +222,16 @@ function loadProgress(id) {
       w: Math.max(0, numOr(m.w !== undefined ? m.w : m.bad, 0)),
       last: typeof m.last === "string" ? m.last : "" };
   });
+  /* אָב/אֵם were replaced by אַבָּא/אִמָּא (25 Dec 2026): fold any
+     mastery recorded under the old word ids into the new ones. */
+  Object.keys(v.mastery).forEach(function (k) {
+    var m2 = k.replace(/:av$/, ":aba").replace(/:em$/, ":ima");
+    if (m2 === k) return;
+    var from = v.mastery[k], to = v.mastery[m2] || { c: 0, w: 0, last: "" };
+    to.c += from.c; to.w += from.w;
+    if (from.last > to.last) to.last = from.last;
+    v.mastery[m2] = to; delete v.mastery[k];
+  });
   v.badges = arrOr(v.badges); v.stickers = arrOr(v.stickers);
   v.worldStickers = arrOr(v.worldStickers); v.rocketPassed = arrOr(v.rocketPassed);
   ["bonusStars","bestCombo","totalCorrect","perfects","typed","spoken","rockets",
@@ -322,7 +332,7 @@ function loadPack(name) {
   if (!name || packLoaded[name] || packLoading[name]) return;
   packLoading[name] = true;
   var sc = document.createElement("script");
-  sc.src = "audio-pack-" + name + ".js?v=3";
+  sc.src = "audio-pack-" + name + ".js?v=4";
   sc.onload = function () { packLoaded[name] = true; };
   sc.onerror = function () { packLoading[name] = false; };
   document.head.appendChild(sc);
